@@ -4,6 +4,7 @@ import {
   DISABLED_PAGE_MODE,
   isFeatureEnabled,
   isPageEnabled,
+  isPageHidden,
   type ServerFeature,
 } from "./capabilities.ts";
 
@@ -79,4 +80,24 @@ test("isFeatureEnabled: alleen serverloze features zijn actief", () => {
 
 test("DISABLED_PAGE_MODE is 'visible'", () => {
   assert.equal(DISABLED_PAGE_MODE, "visible");
+});
+
+test("isPageHidden: zonder de Frappe-app blijft alles zichtbaar", () => {
+  for (const path of ["/werkplekken", "/ecosysteem", "/brainstorm", "/projects"]) {
+    assert.equal(isPageHidden(path, null), false, path);
+  }
+});
+
+test("isPageHidden: met de app staan de interne pagina's uit tot ze zijn aangezet", () => {
+  assert.equal(isPageHidden("/werkplekken", {}), true);
+  assert.equal(isPageHidden("/brainstorm", { paginas: { brainstorm: false } }), true);
+  assert.equal(isPageHidden("/ecosysteem/app-1", { paginas: {} }), true);
+  assert.equal(isPageHidden("/werkplekken", { paginas: { werkplekken: true } }), false);
+  assert.equal(isPageHidden("/brainstorm", { paginas: { werkplekken: true } }), true);
+});
+
+test("isPageHidden: andere pagina's raakt het niet", () => {
+  for (const path of ["/", "/projects", "/webmail", "/werkplekkenoverzicht"]) {
+    assert.equal(isPageHidden(path, {}), false, path);
+  }
 });

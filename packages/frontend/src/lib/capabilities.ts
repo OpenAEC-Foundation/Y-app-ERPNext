@@ -20,6 +20,8 @@
  * module blijft de ene plek waar dat wordt beslist.
  */
 
+import { leesMogelijkheden, type Mogelijkheden } from "./mogelijkheden.ts";
+
 /**
  * Hoe een uitgeschakelde pagina zich gedraagt.
  * - "visible": de route bestaat en toont een ComingSoon-pagina.
@@ -45,6 +47,21 @@ export function isPageEnabled(path: string): boolean {
   return !DISABLED_PATH_PREFIXES.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`)
   );
+}
+
+/**
+ * Pagina's voor de eigen organisatie. Op een site met de Frappe-app staan ze
+ * uit tot de beheerder ze aanzet (`Y Next Setting` `interne-paginas`); de
+ * pagina geeft dat mee in `window.y_next_mogelijkheden.paginas`. Op een site
+ * zonder de app is er geen voorkennis en blijven ze zichtbaar, zoals voorheen.
+ */
+export const OPT_IN_PAGES = ["werkplekken", "ecosysteem", "brainstorm"] as const;
+
+/** Een pagina die op deze site niet is aangezet: weg uit het menu en niet te openen. */
+export function isPageHidden(path: string, mogelijkheden: Mogelijkheden | null = leesMogelijkheden()): boolean {
+  if (!mogelijkheden) return false;
+  const pagina = OPT_IN_PAGES.find((naam) => path === `/${naam}` || path.startsWith(`/${naam}/`));
+  return pagina ? mogelijkheden.paginas?.[pagina] !== true : false;
 }
 
 export type ServerFeature =
