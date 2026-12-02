@@ -10,11 +10,30 @@ Older entries (v0.3.x and below) are in Dutch; newer entries are in English — 
 
 ## Unreleased
 
+## v0.41.0 — 2026-12-03
+
 ### Lichte werkplek
 - Lichte navigatie met vlak Y-Next-beeldmerk en blauwe actieve pagina. Het dashboard zet uren boeken en de projecttabel centraal, met een Apps-paneel en Agenda vandaag ernaast.
 - De editors heten Calc en Writer. Een nieuw Calc-werkblad houdt een leeg raster van 26 kolommen en 1.000 rijen bereikbaar na invoer, opslaan en heropenen; bestaande bestanden worden niet aangepast.
 - Agenda vandaag leest ERPNext Events en de eigen gekoppelde postbus, met gedeelde herhaalregels, dagfiltering en chronologische sortering.
 - Opgeslagen widgetkolommen, volgorde en verborgen widgets blijven behouden. Apps staan op smalle schermen vóór de dashboardwidgets.
+
+### Frappe-app zelfstandig op een gedeelde bench
+- Wat op een live site als Server Script stond, is nu app-code; Server Scripts staan op een gedeelde bench uit. Concepten en geplande mails zijn alleen voor de maker (`y_next/rechten.py`: `permission_query_conditions` en `has_permission`), postbusrechten per gebruiker lopen via `doc_events`, en het archief `Y Bericht` is een doctype van de app.
+- Concepten en geplande mails staan in geen enkele tijdlijn meer. De koppeling van een concept staat in `custom_y_koppeling_doctype` en `custom_y_koppeling_naam` en gaat bij versturen terug naar de gewone verwijzing; `lib/mail-concepten.ts` leest die velden met voorrang en valt op een site zonder de app terug op de gewone velden.
+- Berichten en foto's versturen werkt op Frappe 16 voor gewone medewerkers (`y_next/berichten_log.py`); een verstuurd bericht is niet meer te herschrijven.
+- Een account zonder medewerkersrechten krijgt een uitlegpagina in plaats van de app.
+
+### Werkplekken, ecosysteem en brainstorm
+- Werkplekken: wie zit wanneer op welke plek, automatisch ingedeeld uit de eigen agenda; vast bureau of flexplek per bureau; met de hand neerzetten geldt alleen die dag.
+- Ecosysteem: apps met productmanager en team, en je eigen werkplek op het dashboard.
+- Brainstorm: ideeën op volgorde van prioriteit, af te vinken en op te halen in een AI-sessie.
+- Werkplekken, Ecosysteem en Brainstorm zijn in een andere Y-next in te bedden; `YNEXT_ROUTE` zet de app op een tweede adres op dezelfde site.
+
+### Verbeterd
+- De to-dopagina herkent de ingelogde gebruiker en toont ook taaktoewijzingen, met de naam van de taak.
+- Uren: de omschrijving is een tekstvak van drie regels dat op te rekken is.
+- Uitrol: lettertypen en een `manifest.json` die al op de site staan, houden de uitrol niet meer tegen.
 
 ## v0.40.0 — 2026-10-10
 

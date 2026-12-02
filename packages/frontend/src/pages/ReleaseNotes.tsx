@@ -6,6 +6,39 @@ import { useTranslation } from "react-i18next";
 // Newest first.
 const LOCAL_RELEASES = [
   {
+    version: "0.41.0",
+    date: "2026-12-03",
+    url: "",
+    sections: [
+      {
+        title: "Toegevoegd",
+        items: [
+          "Calc en Writer: rekenbladen en documenten bewerk je in Y-next zelf. CAD en Planner openen als studio in de app.",
+          "Werkplekken: zie wie wanneer op welke plek zit. De indeling volgt je eigen agenda; per bureau stel je in of het een vast bureau of een flexplek is.",
+          "Ecosysteem: een overzicht van de apps met productmanager en team.",
+          "Brainstorm: ideeën op volgorde van prioriteit, die je afvinkt als ze klaar zijn.",
+        ],
+      },
+      {
+        title: "Verbeterd",
+        items: [
+          "Een lichtere werkplek: uren boeken en je projecten staan centraal op het dashboard, met je apps en de agenda van vandaag ernaast.",
+          "De to-dopagina toont ook de taken die aan je zijn toegewezen.",
+          "Bij uren boeken is de omschrijving een groter tekstvak.",
+        ],
+      },
+      {
+        title: "Opgelost",
+        items: [
+          "Concepten en geplande mails zijn alleen voor de maker en staan niet meer in de tijdlijn van een project, contact of klant.",
+          "Berichten en foto's versturen werkt weer voor alle medewerkers.",
+          "Een verstuurd bericht kan achteraf niet meer worden herschreven.",
+          "Wie geen medewerkersrechten heeft, krijgt uitleg in plaats van een lege app.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.40.0",
     date: "2026-10-10",
     url: "",

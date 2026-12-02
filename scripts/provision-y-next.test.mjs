@@ -1279,7 +1279,7 @@ test("ensureCustomFields: de standaardlijst is die van de app", async () => {
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret" });
-    assert.equal(result.existing.length, 30);
+    assert.equal(result.existing.length, 32);
     assert.ok(result.existing.includes("Project.custom_address"));
     assert.ok(result.existing.includes("Company.disabled"));
     assert.deepEqual(result.created, []);
@@ -1386,7 +1386,7 @@ test("provision: de veldenfase komt na de doctypes en vóór de rechten", async 
   });
   try {
     const result = await provision({ baseUrl: BASIS, token: "key:secret" });
-    assert.equal(result.customFields.existing.length, 30);
+    assert.equal(result.customFields.existing.length, 32);
     assert.ok(order.indexOf("doctype") < order.indexOf("veld"));
     assert.ok(order.lastIndexOf("veld") < order.indexOf("perm"));
   } finally {
