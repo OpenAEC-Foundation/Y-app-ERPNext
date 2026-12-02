@@ -99,7 +99,7 @@ function satisfiedPermsHandler(url) {
 }
 
 /** De DocTypes die dit script zelf aanmaakt (fase 1). */
-const OWN_DOCTYPES = ["Y Meeting Note", "Y Next Setting", "Y Onkostensoort", "Y Km Registratie", "Y Onkosten"];
+const OWN_DOCTYPES = ["Y Meeting Note", "Y Next Setting", "Y Onkostensoort", "Y Km Registratie", "Y Onkosten", "Y Brainstorm Punt", "Y Brainstorm Label", "Y Brainstorm Idee", "Y Werkplek Persoon", "Y Werkplek", "Y Werkplek Boeking", "Y App Lid", "Y App"];
 
 /** true voor een GET op de DocType-meta van één van onze eigen doctypes. */
 function isOwnDoctypeUrl(url) {
@@ -256,7 +256,7 @@ test("provision: slaat bestaande DocTypes over (GET 200 -> geen POST)", async ()
   });
   try {
     const result = await provision({ baseUrl: "https://example.frappe.cloud", token: "key:secret" });
-    assert.deepEqual(result.existing.sort(), ["Y Km Registratie", "Y Meeting Note", "Y Next Setting", "Y Onkosten", "Y Onkostensoort"]);
+    assert.deepEqual(result.existing.sort(), ["Y App", "Y App Lid", "Y Brainstorm Idee", "Y Brainstorm Label", "Y Brainstorm Punt", "Y Km Registratie", "Y Meeting Note", "Y Next Setting", "Y Onkosten", "Y Onkostensoort", "Y Werkplek", "Y Werkplek Boeking", "Y Werkplek Persoon"]);
     assert.deepEqual(result.created, []);
     const calls = doctypeCalls(mock.calls);
     assert.equal(calls.filter((c) => c.init?.method === "POST").length, 0);
@@ -283,7 +283,7 @@ test("provision: maakt een DocType aan wanneer GET 404 geeft", async () => {
   });
   try {
     const result = await provision({ baseUrl: "https://example.frappe.cloud", token: "key:secret" });
-    assert.deepEqual(result.created.sort(), ["Y Km Registratie", "Y Meeting Note", "Y Next Setting", "Y Onkosten", "Y Onkostensoort"]);
+    assert.deepEqual(result.created.sort(), ["Y App", "Y App Lid", "Y Brainstorm Idee", "Y Brainstorm Label", "Y Brainstorm Punt", "Y Km Registratie", "Y Meeting Note", "Y Next Setting", "Y Onkosten", "Y Onkostensoort", "Y Werkplek", "Y Werkplek Boeking", "Y Werkplek Persoon"]);
     assert.deepEqual(result.existing, []);
     const postCalls = doctypeCalls(mock.calls).filter((c) => c.init?.method === "POST");
     assert.equal(postCalls.length, OWN_DOCTYPES.length);
@@ -1279,7 +1279,7 @@ test("ensureCustomFields: de standaardlijst is die van de app", async () => {
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret" });
-    assert.equal(result.existing.length, 30);
+    assert.equal(result.existing.length, 32);
     assert.ok(result.existing.includes("Project.custom_address"));
     assert.ok(result.existing.includes("Company.disabled"));
     assert.deepEqual(result.created, []);
@@ -1386,7 +1386,7 @@ test("provision: de veldenfase komt na de doctypes en vóór de rechten", async 
   });
   try {
     const result = await provision({ baseUrl: BASIS, token: "key:secret" });
-    assert.equal(result.customFields.existing.length, 30);
+    assert.equal(result.customFields.existing.length, 32);
     assert.ok(order.indexOf("doctype") < order.indexOf("veld"));
     assert.ok(order.lastIndexOf("veld") < order.indexOf("perm"));
   } finally {

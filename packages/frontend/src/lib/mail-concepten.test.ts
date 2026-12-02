@@ -39,3 +39,13 @@ test("concepten horen bij het gesprek via in_reply_to of het onderwerp", () => {
   assert.deepEqual(uit.map((c) => c.name), ["a", "b"]);
   assert.deepEqual(conceptenVoorGesprek(lijst, [], "Offerte 3070").map((c) => c.name), ["c"]);
 });
+
+test("de eigen koppelvelden van de Frappe-app gaan voor op de gewone verwijzing", () => {
+  const c = naarConcept({
+    name: "abc", subject: "Offerte", reference_doctype: "", reference_name: "",
+    custom_y_koppeling_doctype: "Project", custom_y_koppeling_naam: "3070",
+  });
+  assert.deepEqual(c.reference, { doctype: "Project", name: "3070" });
+  const oud = naarConcept({ name: "abc", reference_doctype: "Task", reference_name: "T-1" });
+  assert.deepEqual(oud.reference, { doctype: "Task", name: "T-1" });
+});

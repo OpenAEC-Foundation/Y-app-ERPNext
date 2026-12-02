@@ -40,6 +40,11 @@ OPTIONELE_VELDEN = {
 	"Purchase Invoice": ("workflow_state",),
 }
 
+# Pagina's voor de eigen organisatie. Ze staan uit tot de beheerder ze aanzet in
+# `Y Next Setting` `interne-paginas`: de namen met komma's ertussen, of `alle`.
+INTERNE_PAGINAS = ("werkplekken", "ecosysteem", "brainstorm")
+INTERNE_PAGINAS_INSTELLING = "interne-paginas"
+
 # De pagina waar de CAD-viewer op een site staat, als hij er is.
 CAD_VIEWER_ROUTE = "ocs-viewer"
 
@@ -51,6 +56,12 @@ def _heeft_taak_workflow() -> bool:
 def _mailserver_ingesteld() -> bool:
 	instelling = frappe.get_cached_doc("Agenda Koppeling")
 	return bool(instelling.enabled and instelling.server_url and instelling.service_account)
+
+
+def _interne_paginas() -> dict:
+	waarde = frappe.db.get_value("Y Next Setting", INTERNE_PAGINAS_INSTELLING, "setting_value") or ""
+	aan = {deel.strip().lower() for deel in waarde.split(",") if deel.strip()}
+	return {pagina: "alle" in aan or pagina in aan for pagina in INTERNE_PAGINAS}
 
 
 def mogelijkheden() -> dict:
@@ -72,6 +83,7 @@ def mogelijkheden() -> dict:
 		},
 		"taak_workflow": _heeft_taak_workflow(),
 		"mailserver_ingesteld": _mailserver_ingesteld(),
+		"paginas": _interne_paginas(),
 		"cad_viewer": bool(frappe.db.exists("Web Page", {"route": CAD_VIEWER_ROUTE, "published": 1})),
 	}
 

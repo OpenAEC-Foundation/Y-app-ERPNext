@@ -8,7 +8,7 @@ import { DataProvider } from "./lib/DataContext";
 import { ToastProvider } from "./components/Toast";
 import MeldingStrook from "./components/MeldingStrook";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { isFeatureEnabled, isPageEnabled, type ServerFeature } from "./lib/capabilities";
+import { isFeatureEnabled, isPageEnabled, isPageHidden, type ServerFeature } from "./lib/capabilities";
 import { loadSession, loginUrl, SessionUnavailableError, type ERPNextSession } from "./lib/session";
 import { onthoudAdres, haalAdresTerug, sessieOpslag } from "./lib/na-inloggen";
 
@@ -45,6 +45,9 @@ const Timesheets = lazy(() => import("./pages/Timesheets"));
 const Leave = lazy(() => import("./pages/Leave"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
 const Todo = lazy(() => import("./pages/Todo"));
+const Brainstorm = lazy(() => import("./pages/Brainstorm"));
+const Werkplekken = lazy(() => import("./pages/Werkplekken"));
+const Ecosysteem = lazy(() => import("./pages/Ecosysteem"));
 const Profitability = lazy(() => import("./pages/Profitability"));
 const NextCloudFiles = lazy(() => import("./pages/NextCloudFiles"));
 const NextCloudTalk = lazy(() => import("./pages/NextCloudTalk"));
@@ -292,6 +295,7 @@ function DashboardRoute() {
  * beslissen we op het statische prefix.
  */
 function gate(path: string, element: ReactElement): ReactElement {
+  if (isPageHidden(path)) return <Navigate to="/" replace />;
   return isPageEnabled(path) ? element : <ComingSoon />;
 }
 
@@ -588,6 +592,9 @@ function AuthenticatedApp({ user }: { user: UserContext }) {
                   <Route path="/settings" element={gate("/settings", <SettingsPage />)} />
                   <Route path="/settings/:tab" element={gate("/settings", <SettingsPage />)} />
                   <Route path="/todo" element={gate("/todo", <Todo />)} />
+                  <Route path="/brainstorm" element={gate("/brainstorm", <Brainstorm />)} />
+                  <Route path="/werkplekken" element={gate("/werkplekken", <Werkplekken />)} />
+                  <Route path="/ecosysteem" element={gate("/ecosysteem", <Ecosysteem />)} />
                   <Route path="/wiki/*" element={gate("/wiki", <Wiki />)} />
                   <Route path="/passwords" element={gate("/passwords", <Passwords />)} />
                   <Route path="/contacts" element={gate("/contacts", <Contacts />)} />
