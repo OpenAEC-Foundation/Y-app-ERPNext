@@ -14,9 +14,9 @@ const LOCAL_RELEASES = [
         title: "Toegevoegd",
         items: [
           "Calc en Writer: rekenbladen en documenten bewerk je in Y-next zelf. CAD en Planner openen als studio in de app.",
-          "Werkplekken: zie wie wanneer op welke plek zit. De indeling volgt je eigen agenda; per bureau stel je in of het een vast bureau of een flexplek is.",
-          "Ecosysteem: een overzicht van de apps met productmanager en team.",
-          "Brainstorm: ideeën op volgorde van prioriteit, die je afvinkt als ze klaar zijn.",
+          "Werkplekken: zie wie wanneer op welke plek zit. De indeling volgt je eigen agenda; per bureau stel je in of het een vast bureau of een flexplek is. De beheerder zet deze pagina aan.",
+          "Ecosysteem: een overzicht van de apps met productmanager en team. De beheerder zet deze pagina aan.",
+          "Brainstorm: ideeën op volgorde van prioriteit, die je afvinkt als ze klaar zijn. De beheerder zet deze pagina aan.",
         ],
       },
       {

@@ -8,7 +8,7 @@ import { DataProvider } from "./lib/DataContext";
 import { ToastProvider } from "./components/Toast";
 import MeldingStrook from "./components/MeldingStrook";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { isFeatureEnabled, isPageEnabled, type ServerFeature } from "./lib/capabilities";
+import { isFeatureEnabled, isPageEnabled, isPageHidden, type ServerFeature } from "./lib/capabilities";
 import { loadSession, loginUrl, SessionUnavailableError, type ERPNextSession } from "./lib/session";
 import { onthoudAdres, haalAdresTerug, sessieOpslag } from "./lib/na-inloggen";
 
@@ -295,6 +295,7 @@ function DashboardRoute() {
  * beslissen we op het statische prefix.
  */
 function gate(path: string, element: ReactElement): ReactElement {
+  if (isPageHidden(path)) return <Navigate to="/" replace />;
   return isPageEnabled(path) ? element : <ComingSoon />;
 }
 

@@ -28,6 +28,7 @@ Older entries (v0.3.x and below) are in Dutch; newer entries are in English — 
 - Werkplekken: wie zit wanneer op welke plek, automatisch ingedeeld uit de eigen agenda; vast bureau of flexplek per bureau; met de hand neerzetten geldt alleen die dag.
 - Ecosysteem: apps met productmanager en team, en je eigen werkplek op het dashboard.
 - Brainstorm: ideeën op volgorde van prioriteit, af te vinken en op te halen in een AI-sessie.
+- In de Frappe-app staan Werkplekken, Ecosysteem en Brainstorm uit tot de beheerder ze aanzet: `Y Next Setting` `interne-paginas` met de namen (komma's ertussen) of `alle`. Uit betekent weg uit het menu en de instellingen, en niet te openen (`isPageHidden` in `lib/capabilities.ts`). Op een site zonder de app blijven ze zichtbaar.
 - Werkplekken, Ecosysteem en Brainstorm zijn in een andere Y-next in te bedden; `YNEXT_ROUTE` zet de app op een tweede adres op dezelfde site.
 
 ### Verbeterd

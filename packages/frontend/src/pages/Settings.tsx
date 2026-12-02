@@ -14,7 +14,7 @@ import { NasSettingsSection } from "../components/NasSettingsSection";
 import { getActiveInstance, getActiveInstanceId, getActiveCompany } from "../lib/instances";
 import { getErpNextLinkUrl } from "../lib/erpnext";
 import { getModuleConfig, setModuleConfig, type ModuleConfig, SIDEBAR_MODULES } from "../lib/modules";
-import { isFeatureEnabled, isPageEnabled } from "../lib/capabilities";
+import { isFeatureEnabled, isPageEnabled, isPageHidden } from "../lib/capabilities";
 import ComingSoon from "../components/ComingSoon";
 
 import { APP_VERSION, APP_NAME } from "../lib/version";
@@ -1339,7 +1339,7 @@ function ModulesPanel() {
                 {/* Individual items */}
                 {isExpanded && (
                   <div className="bg-slate-50/50 border-t border-slate-100">
-                    {mod.items.map((item) => {
+                    {mod.items.filter((item) => !isPageHidden(`/${item.id}`)).map((item) => {
                       const locked = alwaysVisible.has(item.id);
                       const itemOn = locked || (sectionOn && config.items[item.id] !== false);
                       const disabled = locked || (!sectionOn && mod.sectionToggleable);

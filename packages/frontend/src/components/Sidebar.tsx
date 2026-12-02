@@ -11,7 +11,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { getActiveCompany } from "../lib/instances";
 import { getModuleConfig, isItemEnabled, isSectionEnabled, ALWAYS_VISIBLE } from "../lib/modules";
-import { DISABLED_PAGE_MODE, isFeatureEnabled, isPageEnabled, type ServerFeature } from "../lib/capabilities";
+import { DISABLED_PAGE_MODE, isFeatureEnabled, isPageEnabled, isPageHidden, type ServerFeature } from "../lib/capabilities";
 import { getModuleAccess, type ModuleAccess } from "../lib/module-access";
 import { unseenCount } from "../lib/mail-erpnext";
 import { useRemoteExtensions } from "../extensions/remote";
@@ -385,6 +385,12 @@ export default function Sidebar({ activePage, onNavigate, viewMode, onViewModeCh
     .map((section) => (accessiblePages === "all" || viewMode === "employee") ? section : ({
       ...section,
       items: section.items.filter((item) => accessiblePages.has(item.id)),
+    }))
+    .filter((section) => section.items.length > 0)
+    // Pagina's die de beheerder op deze site niet heeft aangezet.
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => !isPageHidden(pagePathFor(item.id))),
     }))
     .filter((section) => section.items.length > 0)
     // Y-next fase 1: pagina's die nog niet geactiveerd zijn (zie

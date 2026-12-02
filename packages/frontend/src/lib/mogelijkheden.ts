@@ -24,6 +24,8 @@ export interface Mogelijkheden {
   taak_workflow?: boolean;
   mailserver_ingesteld?: boolean;
   cad_viewer?: boolean;
+  /** Pagina's die de beheerder moet aanzetten: `true` als ze aanstaan. */
+  paginas?: Record<string, boolean>;
 }
 
 declare global {
