@@ -53,6 +53,7 @@ export const SIDEBAR_MODULES: SidebarModule[] = [
       { id: "leads", label: "Leads" },
       { id: "notities", label: "Notities" },
       { id: "meeting-notes", label: "Vergaderverslagen" },
+      { id: "borging", label: "Borging" },
       { id: "deliverynotes", label: "Leveringen" },
     ],
   },

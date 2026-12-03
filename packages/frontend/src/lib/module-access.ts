@@ -148,6 +148,8 @@ const MODULE_DOCTYPE: Record<string, string> = {
   // doctype op een kale site, dan is `doctype-missing` precies goed.
   "bank-transactions": "Bank Transaction",
   "meeting-notes": "Vergaderverslag",
+  // Borging in het veld: de borgingsmomenten van het model van XYZ (Wkb).
+  borging: "Borgingsmoment",
   // Notities delen het doctype met de vergaderverslagen; zie lib/notities.ts.
   notities: "Vergaderverslag",
 };
