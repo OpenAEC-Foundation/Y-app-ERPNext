@@ -89,7 +89,7 @@ export function useMissingBookings(): { missingHours: string | null; missingKm: 
           setMissingHours(t("dashboard.missing_hours", { date: label }));
         }
 
-        // Eén rit = één `Y Km Registratie`-document met een `datum`-veld, dus
+        // Eén rit = één `Kilometerregistratie`-document met een `datum`-veld, dus
         // dit is één simpele lijstquery. Vroeger stond hier een Travel
         // Request-zoektocht met een child-tabel-scan erachteraan; zie
         // lib/declaraties.ts voor waarom dat doctype vervangen is.

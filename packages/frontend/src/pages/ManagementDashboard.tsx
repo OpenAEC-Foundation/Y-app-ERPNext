@@ -364,7 +364,7 @@ function ManagementDashboardContent() {
     return () => { cancelled = true; };
   }, [dataLoading, activeEmployees, missingDaysFullYear]);
 
-  /* Check 2b: Missing-km per workday (same as missing-days but for Y Km Registratie) */
+  /* Check 2b: Missing-km per workday (same as missing-days but for Kilometerregistratie) */
   const [missingKmCheck, setMissingKmCheck] = useState<CheckResult>({ status: "loading", subtextKey: "mgmt.loading" });
   const [missingKmFullYear, setMissingKmFullYear] = useState(false);
   const [missingKmLoading, setMissingKmLoading] = useState(false);

@@ -1,10 +1,10 @@
 """Koppeling met HRMS: kilometers boeken in de reisaanvraag van de maand.
 
-Y-next houdt kilometers standaard bij op het eigen doctype `Y Km Registratie`;
+Y-next houdt kilometers standaard bij op het eigen doctype `Kilometerregistratie`;
 dat werkt op elke site. Een organisatie die HRMS gebruikt kan ervoor kiezen de
 kilometervergoeding via reisaanvragen te laten lopen: één `Travel Request` per
 medewerker per maand, met een regel per rit. Die keuze maakt de beheerder met
-de instelling `km-via-reisaanvraag` in `Y Next Setting`.
+de instelling `km-via-reisaanvraag` in `Instelling`.
 
 De frontend vraagt één keer (`actie: "info"`) welke van de twee deze site
 gebruikt en kiest daarop waar het ritten leest en schrijft.
@@ -31,7 +31,7 @@ def km_via_reisaanvraag() -> bool:
 	"""Of deze site kilometers via reisaanvragen boekt: HRMS én de keuze van de beheerder."""
 	if "hrms" not in frappe.get_installed_apps():
 		return False
-	waarde = frappe.db.get_value("Y Next Setting", INSTELLING, "setting_value")
+	waarde = frappe.db.get_value("Instelling", INSTELLING, "setting_value")
 	return str(waarde or "").strip().lower() in ("1", "true", "ja")
 
 
@@ -88,7 +88,7 @@ def _maand_tarief(aanvraag) -> float:
 			):
 				tarief = flt(rit["custom_travel_cost"]) / flt(rit["custom_distance"])
 	if not tarief:
-		tarief = flt(frappe.db.get_value("Y Next Setting", TARIEF_INSTELLING, "setting_value")) or STANDAARD_TARIEF
+		tarief = flt(frappe.db.get_value("Instelling", TARIEF_INSTELLING, "setting_value")) or STANDAARD_TARIEF
 	return flt(tarief, 4)
 
 

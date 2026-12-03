@@ -20,7 +20,7 @@ def afspraak(uid: str, titel: str, start: str, **extra) -> dict:
 
 
 def deellink(gebruiker: str, **extra) -> "frappe.model.document.Document":
-	link = frappe.get_doc({"doctype": "Y Agenda Deellink", "gebruiker": gebruiker, **extra})
+	link = frappe.get_doc({"doctype": "Agenda Deellink", "gebruiker": gebruiker, **extra})
 	link.insert(ignore_permissions=True)
 	return link
 
@@ -40,7 +40,7 @@ class TestDeellink(IntegrationTestCase):
 		oorspronkelijk = link.code
 		link.code = "aangepast"
 		link.save(ignore_permissions=True)
-		self.assertEqual(frappe.db.get_value("Y Agenda Deellink", link.name, "code"), oorspronkelijk)
+		self.assertEqual(frappe.db.get_value("Agenda Deellink", link.name, "code"), oorspronkelijk)
 
 
 class TestAgendaIcal(IntegrationTestCase):

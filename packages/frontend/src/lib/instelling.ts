@@ -1,5 +1,5 @@
 /**
- * Eén rij lezen uit de sleutel/waarde-opslag `Y Next Setting`.
+ * Eén rij lezen uit de sleutel/waarde-opslag `Instelling`.
  *
  * Via een lijstverzoek, niet door het document rechtstreeks op te vragen: een
  * instelling die nog niet bestaat is dan een lege lijst. Het document zelf
@@ -8,7 +8,7 @@
  */
 import { fetchList } from "./erpnext.ts";
 
-export const SETTING_DOCTYPE = "Y Next Setting";
+export const SETTING_DOCTYPE = "Instelling";
 
 /** De waarde van de instelling, of `null` als de instelling niet bestaat. */
 export async function leesInstelling(sleutel: string): Promise<string | null> {

@@ -2,7 +2,7 @@
 
 Een agenda-app haalt de link periodiek op. Er is geen inlog: wie de link
 heeft, ziet de agenda. Daarom werkt hij alleen met de lange geheime code van
-een `Y Agenda Deellink`. Een link intrekken is dat document uitzetten of
+een `Agenda Deellink`. Een link intrekken is dat document uitzetten of
 verwijderen.
 
 Wat erin staat: titel, tijd en locatie. Geen omschrijving (daar staan
@@ -271,7 +271,7 @@ def agenda_ical(t: str | None = None):
 	code = (t or "").strip()
 	link = None
 	if code:
-		link = frappe.db.get_value("Y Agenda Deellink", {"code": code, "actief": 1}, ["gebruiker", "code"], as_dict=True)
+		link = frappe.db.get_value("Agenda Deellink", {"code": code, "actief": 1}, ["gebruiker", "code"], as_dict=True)
 	# De database vergelijkt zonder op hoofdletters te letten; de code niet.
 	if not link or not secrets.compare_digest(str(link.code), code):
 		frappe.throw(_("Onbekende link."), frappe.PermissionError)

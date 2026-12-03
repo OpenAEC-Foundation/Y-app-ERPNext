@@ -7,7 +7,7 @@
  * bewaart, en de kleine regels die het scherm nodig heeft. Geen DOM, geen
  * netwerk; de pagina doet dat.
  *
- * **Waar het staat.** Er komt geen nieuw doctype aan te pas. `Y Meeting Note`
+ * **Waar het staat.** Er komt geen nieuw doctype aan te pas. `Vergaderverslag`
  * heeft alles wat nodig is (een Link naar Project, een Text Editor voor de
  * tekst, en een vrij tekstveld voor de acties) en stond leeg. Om notities en
  * vergaderverslagen uit elkaar te houden draagt een notitie een merkje in
@@ -17,10 +17,10 @@
  * **De acties** gaan als JSON in één veld. Dat is niet mooi, maar het is wat
  * er is, en het spaart een child-doctype uit. `leesActies` moet daarom tegen
  * alles kunnen wat er ooit in dat veld beland is: niets, rommel, of de vorm
- * die de vergadernotities gebruiken.
+ * die de vergaderverslagen gebruiken.
  */
 
-export const NOTITIE_DOCTYPE = "Y Meeting Note";
+export const NOTITIE_DOCTYPE = "Vergaderverslag";
 
 /** Het merkje in `linked_doctype` waaraan je een projectnotitie herkent. */
 export const NOTITIE_MERK = "Y Notitie";
@@ -80,7 +80,7 @@ function alsTekst(waarde: unknown): string {
  *
  * Leeg, kapot of geen lijst → een lege lijst. Een rij zonder tekst valt af;
  * die levert alleen een lege regel op in beeld. De vorm van de
- * vergadernotities (`description` / `assignedTo` / `status` / `dueDate`) lezen
+ * vergaderverslagen (`description` / `assignedTo` / `status` / `dueDate`) lezen
  * we ook, zodat een notitie die daar ooit begon niet stuk gaat.
  */
 export function leesActies(ruw: unknown): Actiepunt[] {

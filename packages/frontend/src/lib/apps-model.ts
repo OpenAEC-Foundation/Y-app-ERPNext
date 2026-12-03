@@ -1,16 +1,16 @@
 /**
  * Ecosysteem — het model achter de pagina met de apps, zonder netwerk.
  *
- * Een app is een eigen doctype (`Y App`) met een team als kindtabel
- * (`Y App Lid`). De mensen komen uit dezelfde lijst als bij Werkplekken
- * (`Y Werkplek Persoon`), zodat één persoon overal dezelfde is. De taken van
+ * Een app is een eigen doctype (`Ecosysteemapp`) met een team als kindtabel
+ * (`Ecosysteemapp Lid`). De mensen komen uit dezelfde lijst als bij Werkplekken
+ * (`Flexplek Persoon`), zodat één persoon overal dezelfde is. De taken van
  * een app zijn de taken van het ERP-project dat eraan hangt; zo zit alles aan
  * elkaar: app → project → taken → de persoon die ze heeft → zijn werkplek.
  */
 import { AFGERONDE_TAAKSTATUSSEN, alleenDatum, toegewezenAan, type TaakRegel } from "./werkplekken-model.ts";
 
-export const DT_APP = "Y App";
-export const DT_APP_LID = "Y App Lid";
+export const DT_APP = "Ecosysteemapp";
+export const DT_APP_LID = "Ecosysteemapp Lid";
 
 /** Dezelfde statussen als op open-aec.com. */
 export type AppStatus = "Beschikbaar" | "Beta" | "In ontwikkeling" | "Community";

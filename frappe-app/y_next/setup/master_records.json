@@ -10,7 +10,7 @@
   }
  },
  {
-  "doctype": "Y Onkostensoort",
+  "doctype": "Onkostensoort",
   "name": "Reiskosten",
   "payload": {
    "soort_naam": "Reiskosten",
@@ -18,7 +18,7 @@
   }
  },
  {
-  "doctype": "Y Onkostensoort",
+  "doctype": "Onkostensoort",
   "name": "Parkeren",
   "payload": {
    "soort_naam": "Parkeren",
@@ -26,7 +26,7 @@
   }
  },
  {
-  "doctype": "Y Onkostensoort",
+  "doctype": "Onkostensoort",
   "name": "Materiaal",
   "payload": {
    "soort_naam": "Materiaal",
@@ -34,7 +34,7 @@
   }
  },
  {
-  "doctype": "Y Onkostensoort",
+  "doctype": "Onkostensoort",
   "name": "Verblijf",
   "payload": {
    "soort_naam": "Verblijf",
@@ -42,7 +42,7 @@
   }
  },
  {
-  "doctype": "Y Onkostensoort",
+  "doctype": "Onkostensoort",
   "name": "Overig",
   "payload": {
    "soort_naam": "Overig",
@@ -50,7 +50,7 @@
   }
  },
  {
-  "doctype": "Y Next Setting",
+  "doctype": "Instelling",
   "name": "km-tarief",
   "payload": {
    "setting_key": "km-tarief",

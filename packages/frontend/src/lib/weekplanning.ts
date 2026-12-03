@@ -2,7 +2,7 @@
  * Het weekdashboard: een aparte webpagina op dezelfde site die Y-next insluit.
  *
  * Welke pagina dat is verschilt per organisatie, dus het pad staat in de
- * instelling `weekplanning-pad` (`Y Next Setting`) en niet in de code. Zonder
+ * instelling `weekplanning-pad` (`Instelling`) en niet in de code. Zonder
  * die instelling is er geen weekplanning en verdwijnt het onderdeel uit het
  * menu.
  */

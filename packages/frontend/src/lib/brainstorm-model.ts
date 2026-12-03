@@ -1,9 +1,9 @@
 /**
  * Brainstorm — het model achter de pagina, zonder netwerk.
  *
- * Een idee is een eigen doctype van de app (`Y Brainstorm Idee`), met een
- * checklist als kindtabel (`Y Brainstorm Punt`) en labels uit een gedeelde lijst
- * (`Y Brainstorm Label`); de definities staan in
+ * Een idee is een eigen doctype van de app (`Brainstorm Idee`), met een
+ * checklist als kindtabel (`Brainstorm Punt`) en labels uit een gedeelde lijst
+ * (`Brainstorm Label`); de definities staan in
  * `frappe-app/y_next/y_next/doctype/`. Omdat ze gewoon in de ERPNext staan, kan
  * ook een AI-sessie op de eigen pc ze met een API-sleutel ophalen en bijwerken
  * (zie `scripts/brainstorm-skill/`). Het script gebruikt dezelfde namen; wie ze
@@ -13,9 +13,9 @@
  * wat kan wachten: dat sleep je naar onder.
  */
 
-export const DT_IDEE = "Y Brainstorm Idee";
-export const DT_PUNT = "Y Brainstorm Punt";
-export const DT_LABEL = "Y Brainstorm Label";
+export const DT_IDEE = "Brainstorm Idee";
+export const DT_PUNT = "Brainstorm Punt";
+export const DT_LABEL = "Brainstorm Label";
 
 export type IdeeStatus = "Open" | "Bezig" | "Klaar";
 export const STATUSES: IdeeStatus[] = ["Open", "Bezig", "Klaar"];

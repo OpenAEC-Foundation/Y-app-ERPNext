@@ -10,7 +10,7 @@ from frappe.core.api.file import get_max_file_size
 
 from y_next.api.office_validation import APP_MAX_SIZE, InvalidOfficeFile, copy_filename, extension, safe_filename, validate_package
 
-RECEIPT = "Y Office Save"
+RECEIPT = "Office Opslag"
 EDITABLE_PARENTS = {"Project", "Communication"}
 MIME_TYPES = {
 	".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

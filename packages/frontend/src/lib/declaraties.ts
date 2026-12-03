@@ -8,10 +8,10 @@
  * maakt `scripts/provision-y-next.mjs` via de REST-API drie eigen doctypes
  * aan:
  *
- * - **`Y Km Registratie`** — één document per rit.
- * - **`Y Onkosten`** — één document per bon. Het bonnetje zelf is een gewone
+ * - **`Kilometerregistratie`** — één document per rit.
+ * - **`Onkosten`** — één document per bon. Het bonnetje zelf is een gewone
  *   ERPNext-bijlage (`File` met `attached_to_doctype`), geen eigen veld.
- * - **`Y Onkostensoort`** — de soortenlijst (stamtabel).
+ * - **`Onkostensoort`** — de soortenlijst (stamtabel).
  *
  * **Eén document per rit/bon** in plaats van een maandstaat met child-rijen:
  * dat maakt goedkeuren per stuk mogelijk en laat Frappe's `if_owner`-rechten
@@ -29,8 +29,8 @@
  * **Sites met reisaanvragen.** Waar HRMS wél draait en kilometers via een
  * maandelijkse `Travel Request` per medewerker lopen, staat het server script
  * `km_rit_boeken`. Dan lezen en schrijven de km-functies hieronder ritten in
- * die reisaanvraag (`km-reisaanvraag.ts`) en blijft `Y Km Registratie` leeg.
- * Onkosten lopen altijd via `Y Onkosten`.
+ * die reisaanvraag (`km-reisaanvraag.ts`) en blijft `Kilometerregistratie` leeg.
+ * Onkosten lopen altijd via `Onkosten`.
  */
 
 import { fetchList, createDocument, updateDocument, deleteDocument } from "./erpnext.ts";
@@ -43,9 +43,9 @@ import {
   wijzigKmRit,
 } from "./km-reisaanvraag.ts";
 
-export const KM_DOCTYPE = "Y Km Registratie";
-export const ONKOSTEN_DOCTYPE = "Y Onkosten";
-export const ONKOSTENSOORT_DOCTYPE = "Y Onkostensoort";
+export const KM_DOCTYPE = "Kilometerregistratie";
+export const ONKOSTEN_DOCTYPE = "Onkosten";
+export const ONKOSTENSOORT_DOCTYPE = "Onkostensoort";
 
 export type DeclaratieStatus = "Concept" | "Ingediend" | "Goedgekeurd" | "Afgewezen";
 
@@ -180,7 +180,7 @@ export interface KmInvoer {
 }
 
 /**
- * Bouwt de payload voor een `Y Km Registratie`.
+ * Bouwt de payload voor een `Kilometerregistratie`.
  *
  * Het tarief wordt hier **vastgelegd op het document** (`tarief_per_km`) en
  * `bedrag` wordt er meteen uit berekend. `bedrag` is in ERPNext `read_only`,
@@ -219,7 +219,7 @@ export interface OnkostenInvoer {
   leverancier?: string;
 }
 
-/** Bouwt de payload voor een `Y Onkosten`. Zelfde weglaat-regel als hierboven. */
+/** Bouwt de payload voor een `Onkosten`. Zelfde weglaat-regel als hierboven. */
 export function buildOnkostenPayload(invoer: OnkostenInvoer): Record<string, unknown> {
   return {
     employee: invoer.employee,

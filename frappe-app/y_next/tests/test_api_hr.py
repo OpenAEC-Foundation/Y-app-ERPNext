@@ -16,10 +16,10 @@ INSTELLING = "km-via-reisaanvraag"
 
 def zet_instelling(waarde: str | None):
 	"""Zet of verwijdert de keuze van de beheerder om kilometers via reisaanvragen te boeken."""
-	if frappe.db.exists("Y Next Setting", INSTELLING):
-		frappe.delete_doc("Y Next Setting", INSTELLING, ignore_permissions=True, force=True)
+	if frappe.db.exists("Instelling", INSTELLING):
+		frappe.delete_doc("Instelling", INSTELLING, ignore_permissions=True, force=True)
 	if waarde is not None:
-		frappe.get_doc({"doctype": "Y Next Setting", "setting_key": INSTELLING, "setting_value": waarde}).insert(
+		frappe.get_doc({"doctype": "Instelling", "setting_key": INSTELLING, "setting_value": waarde}).insert(
 			ignore_permissions=True
 		)
 
@@ -68,7 +68,7 @@ class TestMetHrms(IntegrationTestCase):
 		cls.bram = maak_medewerker(BRAM, "Bram")
 		maak_gebruiker(HR, "Hr", rollen=("HR User",))
 		zet_instelling("1")
-		frappe.db.set_value("Y Next Setting", "km-tarief", "setting_value", "0.25")
+		frappe.db.set_value("Instelling", "km-tarief", "setting_value", "0.25")
 
 	def tearDown(self):
 		frappe.set_user("Administrator")

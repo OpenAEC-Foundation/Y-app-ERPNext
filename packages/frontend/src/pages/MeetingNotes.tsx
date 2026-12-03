@@ -104,10 +104,10 @@ function formatDateTime(d: string): string {
   }
 }
 
-/* ─── API (ERPNext resource-CRUD op "Y Meeting Note") ───
+/* ─── API (ERPNext resource-CRUD op "Vergaderverslag") ───
  *
  * Er is geen eigen server meer (`/api/meetings*` bestond alleen in de
- * Express-architectuur). Vergadernotities zijn nu een gewoon ERPNext-
+ * Express-architectuur). Vergaderverslagen zijn nu een gewoon ERPNext-
  * document; alle velden hieronder komen 1-op-1 uit het provisioning-
  * script (scripts/provision-y-next.mjs): title, meeting_date, project,
  * participants, action_points, notes, linked_doctype, linked_name.
@@ -129,19 +129,34 @@ interface MeetingNoteDoc {
   participants?: string;
   action_points?: string;
   notes?: string;
+  agenda_tekst?: string;
   linked_doctype?: string;
   linked_name?: string;
   creation?: string;
   modified?: string;
 }
 
-const MEETING_NOTE_DOCTYPE = "Y Meeting Note";
+const MEETING_NOTE_DOCTYPE = "Vergaderverslag";
 
 const MEETING_FIELDS = [
   "name", "title", "meeting_date", "project", "participants",
-  "action_points", "notes", "linked_doctype", "linked_name",
+  "action_points", "notes", "agenda_tekst", "linked_doctype", "linked_name",
   "creation", "modified",
 ];
+
+/**
+ * Het model (XYZ) bewaart het verslag als HTML en de agenda in een eigen veld;
+ * dit scherm toont platte tekst. Alinea's en regeleinden blijven staan.
+ */
+function htmlNaarTekst(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|h[1-6]|li|div)>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 function docToNote(doc: MeetingNoteDoc): MeetingNote {
   let agenda = "";
@@ -156,10 +171,11 @@ function docToNote(doc: MeetingNoteDoc): MeetingNote {
         content = doc.notes;
       }
     } catch {
-      // Niet-JSON (bv. handmatig aangepast in ERPNext desk) — als verslag tonen.
-      content = doc.notes;
+      // Niet-JSON: het verslag zoals het model het bewaart (HTML) — als tekst tonen.
+      content = htmlNaarTekst(doc.notes);
     }
   }
+  if (!agenda && doc.agenda_tekst) agenda = doc.agenda_tekst;
 
   let participants: Participant[] = [];
   if (doc.participants) {
@@ -391,10 +407,10 @@ export default function MeetingNotes() {
   const { t } = useTranslation();
   const [notes, setNotes] = useState<MeetingNote[]>([]);
   const [loading, setLoading] = useState(true);
-  // "Y Meeting Note" bestaat pas na provisioning (scripts/provision-y-next.mjs).
+  // "Vergaderverslag" bestaat pas na provisioning (scripts/provision-y-next.mjs).
   // fetchList degradeert een 404 op het DocType zelf stilzwijgend naar [] —
   // zonder deze check zou een niet-geprovisionede instance gewoon "nog geen
-  // vergadernotities" tonen, niet te onderscheiden van een lege, wél
+  // vergaderverslagen" tonen, niet te onderscheiden van een lege, wél
   // beschikbare module.
   const [moduleUnavailable, setModuleUnavailable] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
