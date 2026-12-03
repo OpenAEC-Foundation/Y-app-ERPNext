@@ -12,7 +12,7 @@
  * van het generieke custom DocType `Instelling` (autoname
  * "field:setting_key", dus de docname IS de sleutel): key
  * `remote-extensions`, waarde de JSON-gestringify'de `RemoteExtension[]`
- * in `setting_value`. Zelfde provisioning-script als "Vergadernotitie"
+ * in `setting_value`. Zelfde provisioning-script als "Vergaderverslag"
  * (scripts/provision-y-next.mjs). localStorage blijft de leescache zodat
  * de sidebar meteen rendert; revalidatie loopt op de achtergrond.
  */

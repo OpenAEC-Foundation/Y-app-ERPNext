@@ -166,7 +166,7 @@
   "notes.mark_open": "Wieder öffnen",
   "notes.actions_hint": "Eine Aufgabe mit Namen erscheint in der Aufgabenliste dieser Person.",
   "notes.tasks_partly_failed": "Die Notiz ist gespeichert, aber {{count}} Aufgabe(n) kamen nicht durch.",
-  "notes.module_missing": "Dieser Bildschirm braucht den Doctype 'Vergadernotitie'; er ist auf dieser Site noch nicht vorhanden.",
+  "notes.module_missing": "Dieser Bildschirm braucht den Doctype 'Vergaderverslag'; er ist auf dieser Site noch nicht vorhanden.",
   "projects.pick_project": "Wählen Sie links ein Projekt, um die Details zu sehen.",
   "projects.notes": "Notizen zu diesem Projekt",
   "messages.group_new": "Neue Gruppe",

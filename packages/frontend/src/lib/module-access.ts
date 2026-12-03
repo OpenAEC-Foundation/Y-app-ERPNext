@@ -147,9 +147,9 @@ const MODULE_DOCTYPE: Record<string, string> = {
   // Het scherm draait op `Bank Transaction`, niet op GL Entry. Ontbreekt dat
   // doctype op een kale site, dan is `doctype-missing` precies goed.
   "bank-transactions": "Bank Transaction",
-  "meeting-notes": "Vergadernotitie",
-  // Notities delen het doctype met de vergadernotities; zie lib/notities.ts.
-  notities: "Vergadernotitie",
+  "meeting-notes": "Vergaderverslag",
+  // Notities delen het doctype met de vergaderverslagen; zie lib/notities.ts.
+  notities: "Vergaderverslag",
 };
 
 /**

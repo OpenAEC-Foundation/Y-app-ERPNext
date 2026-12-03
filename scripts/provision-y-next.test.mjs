@@ -99,7 +99,7 @@ function satisfiedPermsHandler(url) {
 }
 
 /** De DocTypes die dit script zelf aanmaakt (fase 1). */
-const OWN_DOCTYPES = ["Vergadernotitie", "Instelling", "Onkostensoort", "Kilometerregistratie", "Onkosten", "Brainstorm Punt", "Brainstorm Label", "Brainstorm Idee", "Flexplek Persoon", "Flexplek", "Flexplekboeking", "Ecosysteemapp Lid", "Ecosysteemapp"];
+const OWN_DOCTYPES = ["Vergaderdeelnemer", "Vergaderactiepunt", "Vergaderverslag", "Instelling", "Onkostensoort", "Kilometerregistratie", "Onkosten", "Brainstorm Punt", "Brainstorm Label", "Brainstorm Idee", "Flexplek Persoon", "Flexplek", "Flexplekboeking", "Ecosysteemapp Lid", "Ecosysteemapp"];
 
 /** true voor een GET op de DocType-meta van één van onze eigen doctypes. */
 function isOwnDoctypeUrl(url) {
@@ -142,10 +142,10 @@ test("requiredEnv: strip trailing slash(es) van een expliciete YNEXT_BASE_URL", 
 
 test("buildMeetingNoteDoctype: module/custom/autoname en de exacte veldenlijst", () => {
   const def = buildMeetingNoteDoctype();
-  assert.equal(def.name, "Vergadernotitie");
+  assert.equal(def.name, "Vergaderverslag");
   assert.equal(def.module, "Custom");
   assert.equal(def.custom, 1);
-  assert.equal(def.autoname, "format:YMN-{YYYY}-{#####}");
+  assert.equal(def.autoname, "format:VV-{YYYY}-{#####}");
 
   const byName = Object.fromEntries(def.fields.map((f) => [f.fieldname, f]));
 
@@ -164,15 +164,43 @@ test("buildMeetingNoteDoctype: module/custom/autoname en de exacte veldenlijst",
   assert.equal(byName.linked_name.fieldtype, "Data");
 
   assert.deepEqual(Object.keys(byName).sort(), [
+    "actiepunten",
     "action_points",
+    "agenda",
+    "agenda_tekst",
+    "bedrijf",
+    "begin",
+    "bron",
+    "deelnemers",
+    "einde",
+    "kolom_1",
+    "kolom_2",
     "linked_doctype",
     "linked_name",
+    "locatie",
     "meeting_date",
     "notes",
+    "notulist",
+    "opname",
     "participants",
     "project",
+    "sectie_acties",
+    "sectie_deelnemers",
+    "sectie_opname",
+    "sectie_project",
+    "sectie_verslag",
+    "soort",
+    "status",
     "title",
+    "transcriptie",
+    "vergaderlink",
+    "volgnummer",
+    "voorzitter",
+    "vorige",
   ]);
+  // Deelnemers en actiepunten staan in kindtabellen; de vrije-tekstvelden blijven voor het scherm.
+  assert.equal(byName.deelnemers.options, "Vergaderdeelnemer");
+  assert.equal(byName.actiepunten.options, "Vergaderactiepunt");
 });
 
 test("buildMeetingNoteDoctype: permissions bevatten System Manager en Projects User met volledige CRUD", () => {
@@ -256,7 +284,7 @@ test("provision: slaat bestaande DocTypes over (GET 200 -> geen POST)", async ()
   });
   try {
     const result = await provision({ baseUrl: "https://example.frappe.cloud", token: "key:secret" });
-    assert.deepEqual(result.existing.sort(), ["Brainstorm Idee", "Brainstorm Label", "Brainstorm Punt", "Ecosysteemapp", "Ecosysteemapp Lid", "Flexplek", "Flexplek Persoon", "Flexplekboeking", "Instelling", "Kilometerregistratie", "Onkosten", "Onkostensoort", "Vergadernotitie"]);
+    assert.deepEqual(result.existing.sort(), ["Brainstorm Idee", "Brainstorm Label", "Brainstorm Punt", "Ecosysteemapp", "Ecosysteemapp Lid", "Flexplek", "Flexplek Persoon", "Flexplekboeking", "Instelling", "Kilometerregistratie", "Onkosten", "Onkostensoort", "Vergaderactiepunt", "Vergaderdeelnemer", "Vergaderverslag"]);
     assert.deepEqual(result.created, []);
     const calls = doctypeCalls(mock.calls);
     assert.equal(calls.filter((c) => c.init?.method === "POST").length, 0);
@@ -283,7 +311,7 @@ test("provision: maakt een DocType aan wanneer GET 404 geeft", async () => {
   });
   try {
     const result = await provision({ baseUrl: "https://example.frappe.cloud", token: "key:secret" });
-    assert.deepEqual(result.created.sort(), ["Brainstorm Idee", "Brainstorm Label", "Brainstorm Punt", "Ecosysteemapp", "Ecosysteemapp Lid", "Flexplek", "Flexplek Persoon", "Flexplekboeking", "Instelling", "Kilometerregistratie", "Onkosten", "Onkostensoort", "Vergadernotitie"]);
+    assert.deepEqual(result.created.sort(), ["Brainstorm Idee", "Brainstorm Label", "Brainstorm Punt", "Ecosysteemapp", "Ecosysteemapp Lid", "Flexplek", "Flexplek Persoon", "Flexplekboeking", "Instelling", "Kilometerregistratie", "Onkosten", "Onkostensoort", "Vergaderactiepunt", "Vergaderdeelnemer", "Vergaderverslag"]);
     assert.deepEqual(result.existing, []);
     const postCalls = doctypeCalls(mock.calls).filter((c) => c.init?.method === "POST");
     assert.equal(postCalls.length, OWN_DOCTYPES.length);
@@ -1212,7 +1240,7 @@ test("buildOnkostensoortDoctype: stamtabel met leesrecht voor medewerkers, behee
 
 test("isExpressionSeriesAutoname: alleen een kale #-teller telt, geen format:/field:/hash", () => {
   assert.equal(isExpressionSeriesAutoname("HR-TRQ-.YYYY.-.#####"), true);
-  // Vergadernotitie gebruikt `format:` — dat loopt niet via tabSeries.
+  // Vergaderverslag gebruikt `format:` — dat loopt niet via tabSeries.
   assert.equal(isExpressionSeriesAutoname("format:YMN-{YYYY}-{#####}"), false);
   assert.equal(isExpressionSeriesAutoname("field:setting_key"), false);
   assert.equal(isExpressionSeriesAutoname("naming_series:"), false);

@@ -6,7 +6,7 @@ app_email = "info@openaec.org"
 app_license = "mit"
 
 # Het scherm werkt op het model van XYZ (`openaec_bouw`): daar staan sinds de samenvoeging de doctypes die Y-next
-# vroeger zelf meebracht (berichten, onkosten, kilometers, vergadernotities, flexplekken, instellingen).
+# vroeger zelf meebracht (berichten, onkosten, kilometers, vergaderverslagen, flexplekken, instellingen).
 required_apps = ["erpnext", "openaec_bouw"]
 
 # Velden, rechten en stamgegevens. Ook na elke migratie, zodat een definitie

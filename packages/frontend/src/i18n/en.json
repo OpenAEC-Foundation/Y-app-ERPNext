@@ -166,7 +166,7 @@
   "notes.mark_open": "Reopen",
   "notes.actions_hint": "An action with a name becomes a task in that person's to-do list.",
   "notes.tasks_partly_failed": "The note is saved, but {{count}} task(s) did not go through.",
-  "notes.module_missing": "This screen needs the 'Vergadernotitie' doctype; it is not on this site yet.",
+  "notes.module_missing": "This screen needs the 'Vergaderverslag' doctype; it is not on this site yet.",
   "projects.pick_project": "Pick a project on the left to see its details.",
   "projects.notes": "Notes for this project",
   "messages.group_new": "New group",

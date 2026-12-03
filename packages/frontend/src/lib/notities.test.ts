@@ -36,7 +36,7 @@ test("acties lezen behoudt wie, wanneer en of het af is", () => {
   }]);
 });
 
-test("de oude vorm van de vergadernotities wordt ook gelezen", () => {
+test("de oude vorm van de vergaderverslagen wordt ook gelezen", () => {
   const uit = leesActies('[{"id":"z1","description":"Tekening sturen","assignedTo":"anna@zinkweg.nl","status":"done","dueDate":"2026-10-02T00:00:00"}]');
   assert.equal(uit.length, 1);
   assert.equal(uit[0].tekst, "Tekening sturen");

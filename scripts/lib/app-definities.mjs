@@ -34,7 +34,7 @@ export function readSetup(name) {
 
 /**
  * Leest de definitie van een doctype uit het model van XYZ.
- * @param {string} folder — de mapnaam, bijvoorbeeld "vergadernotitie"
+ * @param {string} folder — de mapnaam, bijvoorbeeld "vergaderverslag"
  */
 export function readAppDoctype(folder) {
   const dir = modelDir();

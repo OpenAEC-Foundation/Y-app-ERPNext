@@ -10,7 +10,7 @@
  * Vijf fasen, alle idempotent:
  *
  * 1. **DocTypes** — maakt de custom DocTypes aan die Y-next nodig heeft:
- *    `Vergadernotitie` (vergadernotities), `Instelling` (generieke
+ *    `Vergaderverslag` (vergaderverslagen), `Instelling` (generieke
  *    sleutel/waarde-opslag, o.a. voor extensies en het kilometertarief),
  *    `Onkostensoort` (stamtabel) en de twee declaratie-doctypes
  *    `Kilometerregistratie` en `Onkosten`. Bestaat een DocType al, dan gebeurt
@@ -89,11 +89,20 @@ export function requiredEnv(env) {
  */
 
 /**
- * De definitie voor "Vergadernotitie" (vergadernotities).
+ * De definitie voor "Vergaderverslag" (vergaderverslagen).
  * @returns {object}
  */
 export function buildMeetingNoteDoctype() {
-  return toCustomDoctype(readAppDoctype("vergadernotitie"));
+  return toCustomDoctype(readAppDoctype("vergaderverslag"));
+}
+
+/**
+ * De kindtabellen van een vergaderverslag: deelnemers en actiepunten. Ze
+ * moeten bestaan vóór het verslag, want dat heeft er Table-velden naar.
+ * @returns {object[]}
+ */
+export function buildMeetingNoteChildDoctypes() {
+  return ["vergaderdeelnemer", "vergaderactiepunt"].map((folder) => toCustomDoctype(readAppDoctype(folder)));
 }
 
 /**
@@ -659,7 +668,7 @@ export const DEFAULT_NAMING_SERIES_DOCTYPES = [
   // `format:YKM-{YYYY}-{#####}` / `format:YON-{YYYY}-{#####}`, en Frappe's
   // `_format_autoname` parseert elk `{…}`-blok apart. De teller-placeholder
   // komt daardoor in `tabSeries` terecht onder de **lege** sleutel — één
-  // gedeelde, altijd oplopende teller (die `Vergadernotitie` al gebruikt).
+  // gedeelde, altijd oplopende teller (die `Vergaderverslag` al gebruikt).
   // Zo'n teller kán niet achterlopen op bestaande documenten en dus ook niet
   // vastlopen; er valt hier niets te herstellen. Ze staan bewust wél in de
   // lijst zodat de fase ze automatisch meepakt als het naamschema ooit naar
@@ -1054,6 +1063,7 @@ export async function ensureNamingSeries({ baseUrl, token, doctypes = DEFAULT_NA
  */
 export async function provision({ baseUrl, token }) {
   const definitions = [
+    ...buildMeetingNoteChildDoctypes(),
     buildMeetingNoteDoctype(),
     buildSettingDoctype(),
     buildOnkostensoortDoctype(),

@@ -52,7 +52,7 @@ export const SIDEBAR_MODULES: SidebarModule[] = [
       { id: "salesorders", label: "Verkooporders" },
       { id: "leads", label: "Leads" },
       { id: "notities", label: "Notities" },
-      { id: "meeting-notes", label: "Vergadernotities" },
+      { id: "meeting-notes", label: "Vergaderverslagen" },
       { id: "deliverynotes", label: "Leveringen" },
     ],
   },
