@@ -259,7 +259,7 @@ test("doctype-probe: 404 DoesNotExistError ⇒ doctype-missing (app niet geïnst
 function metInstelling(rijen: unknown[]) {
   const standaard = defaultHandler();
   return (url: string): { status: number; body: unknown } =>
-    url.startsWith("/api/resource/Y Next Setting") ? { status: 200, body: { data: rijen } } : standaard(url);
+    url.startsWith("/api/resource/Instelling") ? { status: 200, body: { data: rijen } } : standaard(url);
 }
 
 test("weekplanning: zonder ingesteld dashboardpad verdwijnt het scherm", async () => {

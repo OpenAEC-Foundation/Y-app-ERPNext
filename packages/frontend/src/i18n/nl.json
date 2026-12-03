@@ -166,7 +166,7 @@
   "notes.mark_open": "Weer openzetten",
   "notes.actions_hint": "Een actie met een naam erbij komt als taak in de takenlijst van die persoon.",
   "notes.tasks_partly_failed": "De notitie is bewaard, maar {{count}} taak/taken kwamen niet door.",
-  "notes.module_missing": "Dit scherm heeft het doctype 'Y Meeting Note' nodig; dat staat nog niet op deze site.",
+  "notes.module_missing": "Dit scherm heeft het doctype 'Vergadernotitie' nodig; dat staat nog niet op deze site.",
   "projects.pick_project": "Kies links een project om de gegevens te zien.",
   "projects.notes": "Notities bij dit project",
   "messages.group_new": "Nieuwe groep",

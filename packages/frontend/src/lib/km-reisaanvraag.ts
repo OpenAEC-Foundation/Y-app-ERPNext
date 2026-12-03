@@ -1,7 +1,7 @@
 /**
  * Kilometers via de reisaanvraag (HRMS `Travel Request`).
  *
- * Sommige sites vergoeden kilometers niet via Y-Next' eigen `Y Km Registratie`
+ * Sommige sites vergoeden kilometers niet via Y-Next' eigen `Kilometerregistratie`
  * maar via één `Travel Request` per medewerker per maand, met een regel per
  * rit (`Travel Itinerary`: `departure_date`, `custom_distance`,
  * `custom_journey_type`, `custom_travel_cost`). De werkgever dient die
@@ -13,7 +13,7 @@
  * zelf niet), houdt de totale afstand en de kostenregel bij, en kent het
  * tarief van de maand. Y-Next vraagt één keer (`actie: "info"`) of het er is,
  * en leest en schrijft ritten dan hier; anders blijft alles bij
- * `Y Km Registratie` (zie `declaraties.ts`).
+ * `Kilometerregistratie` (zie `declaraties.ts`).
  *
  * Een rit uit de reisaanvraag heeft dezelfde vorm als een `KmRegistratie`, met
  * als `name` de naam van de itinerary-regel en `reisaanvraag` gevuld. Aan dat

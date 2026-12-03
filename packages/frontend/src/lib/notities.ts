@@ -7,7 +7,7 @@
  * bewaart, en de kleine regels die het scherm nodig heeft. Geen DOM, geen
  * netwerk; de pagina doet dat.
  *
- * **Waar het staat.** Er komt geen nieuw doctype aan te pas. `Y Meeting Note`
+ * **Waar het staat.** Er komt geen nieuw doctype aan te pas. `Vergadernotitie`
  * heeft alles wat nodig is (een Link naar Project, een Text Editor voor de
  * tekst, en een vrij tekstveld voor de acties) en stond leeg. Om notities en
  * vergaderverslagen uit elkaar te houden draagt een notitie een merkje in
@@ -20,7 +20,7 @@
  * die de vergadernotities gebruiken.
  */
 
-export const NOTITIE_DOCTYPE = "Y Meeting Note";
+export const NOTITIE_DOCTYPE = "Vergadernotitie";
 
 /** Het merkje in `linked_doctype` waaraan je een projectnotitie herkent. */
 export const NOTITIE_MERK = "Y Notitie";

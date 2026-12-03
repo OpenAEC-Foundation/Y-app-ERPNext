@@ -41,7 +41,7 @@ OPTIONELE_VELDEN = {
 }
 
 # Pagina's voor de eigen organisatie. Ze staan uit tot de beheerder ze aanzet in
-# `Y Next Setting` `interne-paginas`: de namen met komma's ertussen, of `alle`.
+# `Instelling` `interne-paginas`: de namen met komma's ertussen, of `alle`.
 INTERNE_PAGINAS = ("werkplekken", "ecosysteem", "brainstorm")
 INTERNE_PAGINAS_INSTELLING = "interne-paginas"
 
@@ -59,7 +59,7 @@ def _mailserver_ingesteld() -> bool:
 
 
 def _interne_paginas() -> dict:
-	waarde = frappe.db.get_value("Y Next Setting", INTERNE_PAGINAS_INSTELLING, "setting_value") or ""
+	waarde = frappe.db.get_value("Instelling", INTERNE_PAGINAS_INSTELLING, "setting_value") or ""
 	aan = {deel.strip().lower() for deel in waarde.split(",") if deel.strip()}
 	return {pagina: "alle" in aan or pagina in aan for pagina in INTERNE_PAGINAS}
 

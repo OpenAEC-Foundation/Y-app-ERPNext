@@ -1,5 +1,5 @@
 /**
- * Tests voor de archief-adapter op het oude "Y Bericht"-doctype.
+ * Tests voor de archief-adapter op het oude "Chatbericht"-doctype.
  *
  * Zelfde opzet als `messages-erpnext.test.ts`: een fetch-stub die de
  * ERPNext-API nabootst. Het zwaartepunt: de richting en afzender komen uit
@@ -71,7 +71,7 @@ async function resetState(): Promise<void> {
   await settleFetchDedup();
 }
 
-/** Eén ruwe "Y Bericht"-rij zoals ERPNext hem teruggeeft. */
+/** Eén ruwe "Chatbericht"-rij zoals ERPNext hem teruggeeft. */
 function rij(overrides: Record<string, unknown> = {}) {
   return {
     name: "YMSG-2026-000042",
@@ -274,7 +274,7 @@ test("listMessages: archiefberichten schuiven op datum tussen de nieuwe berichte
   }
 });
 
-test("markMessagesRead: archief-namen gaan naar Y Bericht, de rest naar Notification Log", async () => {
+test("markMessagesRead: archief-namen gaan naar Chatbericht, de rest naar Notification Log", async () => {
   await resetState();
   const mock = installFetchMock((url, init) => {
     if (url.startsWith("/api/method/frappe.auth.get_logged_user")) return loggedUserBody();

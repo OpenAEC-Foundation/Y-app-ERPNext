@@ -104,7 +104,7 @@ function formatDateTime(d: string): string {
   }
 }
 
-/* ─── API (ERPNext resource-CRUD op "Y Meeting Note") ───
+/* ─── API (ERPNext resource-CRUD op "Vergadernotitie") ───
  *
  * Er is geen eigen server meer (`/api/meetings*` bestond alleen in de
  * Express-architectuur). Vergadernotities zijn nu een gewoon ERPNext-
@@ -135,7 +135,7 @@ interface MeetingNoteDoc {
   modified?: string;
 }
 
-const MEETING_NOTE_DOCTYPE = "Y Meeting Note";
+const MEETING_NOTE_DOCTYPE = "Vergadernotitie";
 
 const MEETING_FIELDS = [
   "name", "title", "meeting_date", "project", "participants",
@@ -391,7 +391,7 @@ export default function MeetingNotes() {
   const { t } = useTranslation();
   const [notes, setNotes] = useState<MeetingNote[]>([]);
   const [loading, setLoading] = useState(true);
-  // "Y Meeting Note" bestaat pas na provisioning (scripts/provision-y-next.mjs).
+  // "Vergadernotitie" bestaat pas na provisioning (scripts/provision-y-next.mjs).
   // fetchList degradeert een 404 op het DocType zelf stilzwijgend naar [] —
   // zonder deze check zou een niet-geprovisionede instance gewoon "nog geen
   // vergadernotities" tonen, niet te onderscheiden van een lege, wél

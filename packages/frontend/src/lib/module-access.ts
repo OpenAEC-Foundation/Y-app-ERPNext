@@ -138,22 +138,22 @@ const MODULE_DOCTYPE: Record<string, string> = {
   employees: "Employee",
   leave: "Leave Application",
   // Kilometers en onkosten draaien op Y-next' eigen doctypes (zie
-  // lib/declaraties.ts). `Y Km Registratie` is het doctype waar het scherm
+  // lib/declaraties.ts). `Kilometerregistratie` is het doctype waar het scherm
   // zonder niets kan tonen; ontbreekt het, dan is het provisioningscript nog
   // niet gedraaid en is `doctype-missing` precies de juiste uitkomst.
-  expenses: "Y Km Registratie",
+  expenses: "Kilometerregistratie",
   "financieel-dashboard": "GL Entry",
   ledgers: "GL Entry",
   // Het scherm draait op `Bank Transaction`, niet op GL Entry. Ontbreekt dat
   // doctype op een kale site, dan is `doctype-missing` precies goed.
   "bank-transactions": "Bank Transaction",
-  "meeting-notes": "Y Meeting Note",
+  "meeting-notes": "Vergadernotitie",
   // Notities delen het doctype met de vergadernotities; zie lib/notities.ts.
-  notities: "Y Meeting Note",
+  notities: "Vergadernotitie",
 };
 
 /**
- * Module-id → de instelling (`Y Next Setting`) zonder welke het scherm niets
+ * Module-id → de instelling (`Instelling`) zonder welke het scherm niets
  * te tonen heeft. De weekplanning sluit een dashboardpagina in waarvan het pad
  * per organisatie verschilt; zonder ingesteld pad is er geen weekplanning.
  */

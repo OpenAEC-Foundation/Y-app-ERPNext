@@ -22,8 +22,8 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 
-const DT_IDEE = "Y Brainstorm Idee";
-const DT_PUNT = "Y Brainstorm Punt";
+const DT_IDEE = "Brainstorm Idee";
+const DT_PUNT = "Brainstorm Punt";
 const CONFIG = join(homedir(), ".brainstorm.json");
 
 function config() {

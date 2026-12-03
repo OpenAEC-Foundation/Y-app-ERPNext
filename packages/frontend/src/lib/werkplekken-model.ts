@@ -3,12 +3,12 @@
  *
  * Drie eigen doctypes van de app (definities in
  * `frappe-app/y_next/y_next/doctype/`):
- * - `Y Werkplek Persoon`: iedereen die op kantoor kan zitten, ook mensen
+ * - `Flexplek Persoon`: iedereen die op kantoor kan zitten, ook mensen
  *   zonder ERP-account. Per weekdag een standaard (Kantoor, Thuis, Keuze of
  *   leeg = werkt niet).
- * - `Y Werkplek`: een bureau in een ruimte, eventueel met een vaste persoon
+ * - `Flexplek`: een bureau in een ruimte, eventueel met een vaste persoon
  *   of een persoon die er bij voorkeur zit.
- * - `Y Werkplek Boeking`: een afwijking op één dag. Die wint van het patroon.
+ * - `Flexplekboeking`: een afwijking op één dag. Die wint van het patroon.
  *
  * Welke plek iemand krijgt, rekent `deelInWeek` uit. De regels van het
  * kantoor: een vaste plek is van de eigenaar, flexers zitten op de
@@ -20,9 +20,9 @@
  * maakt, staat in `takenOpDag`.
  */
 
-export const DT_PERSOON = "Y Werkplek Persoon";
-export const DT_WERKPLEK = "Y Werkplek";
-export const DT_BOEKING = "Y Werkplek Boeking";
+export const DT_PERSOON = "Flexplek Persoon";
+export const DT_WERKPLEK = "Flexplek";
+export const DT_BOEKING = "Flexplekboeking";
 
 export const DAGEN = ["ma", "di", "wo", "do", "vr"] as const;
 export type Dag = (typeof DAGEN)[number];

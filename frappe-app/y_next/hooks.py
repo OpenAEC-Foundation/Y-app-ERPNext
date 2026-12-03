@@ -5,9 +5,9 @@ app_description = "Web interface for ERPNext"
 app_email = "info@openaec.org"
 app_license = "mit"
 
-# De enige vereiste app. Y-next leunt alleen op wat in kale ERPNext zit of op
-# wat deze app zelf meebrengt; al het andere is een optionele koppeling.
-required_apps = ["erpnext"]
+# Het scherm werkt op het model van XYZ (`openaec_bouw`): daar staan sinds de samenvoeging de doctypes die Y-next
+# vroeger zelf meebracht (berichten, onkosten, kilometers, vergadernotities, flexplekken, instellingen).
+required_apps = ["erpnext", "openaec_bouw"]
 
 # Velden, rechten en stamgegevens. Ook na elke migratie, zodat een definitie
 # voor een later geïnstalleerde app alsnog wordt toegepast.
@@ -36,7 +36,7 @@ override_whitelisted_methods = {
 	"mail_afwezigheid": "y_next.api.mailserver.afwezigheid.mail_afwezigheid",
 	"mail_uitnodiging": "y_next.api.mailserver.post.mail_uitnodiging",
 	"mail_verwijderen": "y_next.api.mailserver.post.mail_verwijderen",
-	# Zonder inlog bereikbaar; werkt alleen met de code van een Y Agenda Deellink.
+	# Zonder inlog bereikbaar; werkt alleen met de code van een Agenda Deellink.
 	"agenda_ical": "y_next.api.mailserver.ical.agenda_ical",
 }
 
@@ -45,16 +45,10 @@ override_doctype_class = {
 	"Notification Log": "y_next.berichten_log.YNextNotificationLog",
 }
 
-# Concepten en geplande mails (Communication) zijn alleen voor de maker; het
-# berichtenarchief (Y Bericht) alleen voor afzender en ontvanger. Zie rechten.py.
-permission_query_conditions = {
-	"Communication": "y_next.rechten.concepten_query",
-	"Y Bericht": "y_next.rechten.y_bericht_query",
-}
-has_permission = {
-	"Communication": "y_next.rechten.concepten_has_permission",
-	"Y Bericht": "y_next.rechten.y_bericht_has_permission",
-}
+# Concepten en geplande mails (Communication) zijn alleen voor de maker. Zie rechten.py. Het berichtenarchief
+# (Chatbericht) bewaakt het model zelf.
+permission_query_conditions = {"Communication": "y_next.rechten.concepten_query"}
+has_permission = {"Communication": "y_next.rechten.concepten_has_permission"}
 
 # Postbussen van een gebruiker worden ook per mail afgedwongen (User Permissions).
 doc_events = {

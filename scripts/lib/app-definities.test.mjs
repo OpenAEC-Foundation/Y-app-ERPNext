@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readSetup, readAppDoctype, toCustomDoctype } from "./app-definities.mjs";
+import { modelDir, readSetup, readAppDoctype, toCustomDoctype } from "./app-definities.mjs";
 
 test("readSetup leest de definitiebestanden van de app", () => {
   const velden = readSetup("custom_fields.json");
@@ -10,10 +10,15 @@ test("readSetup leest de definitiebestanden van de app", () => {
   assert.ok(Array.isArray(readSetup("master_records.json")));
 });
 
-test("readAppDoctype leest een doctype van de app op mapnaam", () => {
-  const doctype = readAppDoctype("y_next_setting");
-  assert.equal(doctype.name, "Y Next Setting");
-  assert.equal(doctype.module, "Y Next");
+test("readAppDoctype leest een doctype uit het model van XYZ op mapnaam", { skip: !modelDir() && "geen checkout van openaec-xyz" }, () => {
+  const doctype = readAppDoctype("instelling");
+  assert.equal(doctype.name, "Instelling");
+  assert.equal(doctype.module, "OpenAEC Bouw");
+});
+
+test("modelDir volgt XYZ_MODEL en meldt een ontbrekende map", () => {
+  assert.equal(modelDir({ XYZ_MODEL: "/bestaat/niet" }), null);
+  assert.equal(modelDir({ XYZ_MODEL: "/" }), "/");
 });
 
 test("toCustomDoctype maakt er een maatwerk-doctype van en laat het origineel met rust", () => {
