@@ -136,9 +136,9 @@ test("de Lead-variant zet quotation_to op Lead", () => {
 test("de mailtekst belandt in terms, niet in een verzonnen veld", () => {
   const payload = buildQuotationPayload({ ...base(), terms: "Graag een prijs voor de gevel." });
   assert.equal(payload.terms, "Graag een prijs voor de gevel.");
-  // `custom_description` bestaat niet op deze instance; Frappe zou het stil
+  // `xyz_omschrijving` bestaat niet op deze instance; Frappe zou het stil
   // negeren en de offerte zonder toelichting opleveren.
-  assert.equal("custom_description" in payload, false);
+  assert.equal("xyz_omschrijving" in payload, false);
 });
 
 test("een te lange regelnaam wordt afgekapt op de Data-veldlengte", () => {

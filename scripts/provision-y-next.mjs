@@ -45,7 +45,7 @@
  */
 import { fileURLToPath } from "node:url";
 import { resolve as resolvePath } from "node:path";
-import { readAppDoctype, readSetup, toCustomDoctype } from "./lib/app-definities.mjs";
+import { readAppDoctype, readLaag, readSetup, toCustomDoctype } from "./lib/app-definities.mjs";
 
 /** Redigeert eventuele Authorization/token-fragmenten uit een string vóór logging. */
 function redact(text) {
@@ -319,9 +319,9 @@ async function getStandardFieldnames(baseUrl, token, doctype) {
 }
 
 /**
- * Maakt de velden aan die Y-next aan standaarddoctypes toevoegt. De lijst
- * staat in `frappe-app/y_next/setup/custom_fields.json`; de app past
- * dezelfde lijst toe bij haar installatie.
+ * Maakt de velden aan die het scherm van Y op standaarddoctypes nodig heeft.
+ * De lijst staat in de laag van XYZ (`data/laag.json`, onderdeel
+ * "scherm_y"); XYZ zet dezelfde velden bij zijn installatie.
  *
  * Idempotent, en voorzichtig met wat er al is:
  *
@@ -335,7 +335,7 @@ async function getStandardFieldnames(baseUrl, token, doctype) {
  * @param {{ baseUrl: string, token: string, definitions?: Record<string, object[]> }} params
  * @returns {Promise<{ created: string[], existing: string[], skipped: string[] }>}
  */
-export async function ensureCustomFields({ baseUrl, token, definitions = readSetup("custom_fields.json") }) {
+export async function ensureCustomFields({ baseUrl, token, definitions = readLaag("scherm_y") }) {
   const authHeader = `token ${token}`;
   const resource = `${baseUrl}/api/resource/${encodeURIComponent("Custom Field")}`;
   const created = [];

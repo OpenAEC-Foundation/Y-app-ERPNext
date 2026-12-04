@@ -19,9 +19,9 @@ function rij(overrides: Partial<RuweReisRij> = {}): RuweReisRij {
     departure_date: "2026-09-03 08:40:00",
     travel_from: "Leerambachtstraat 22, 3295TG, 's-Gravendeel",
     travel_to: "Burgemeester de Raadtsingel 31, \nDordrecht, \nZuid-Holland, 3311 JG, Netherlands, ",
-    custom_distance: 24,
-    custom_journey_type: "Return",
-    custom_travel_cost: 5.76,
+    xyz_afstand: 24,
+    xyz_soort_rit: "Return",
+    xyz_reiskosten: 5.76,
     ...overrides,
   };
 }
@@ -48,7 +48,7 @@ test("ritUitReisaanvraag: een retourrit wordt de enkele afstand met retour aan",
 
 test("ritUitReisaanvraag: enkele reis, ingediende reisaanvraag en ontbrekende velden", () => {
   const r = ritUitReisaanvraag(rij({
-    docstatus: 1, custom_journey_type: "One way", custom_distance: 30, custom_travel_cost: 7.2,
+    docstatus: 1, xyz_soort_rit: "One way", xyz_afstand: 30, xyz_reiskosten: 7.2,
   }));
   assert.equal(r.kilometers, 30);
   assert.equal(r.retour, 0);
@@ -56,7 +56,7 @@ test("ritUitReisaanvraag: enkele reis, ingediende reisaanvraag en ontbrekende ve
   // Een ingediende reisaanvraag is door de werkgever verwerkt.
   assert.equal(r.status, "Goedgekeurd");
 
-  const leeg = ritUitReisaanvraag(rij({ custom_distance: null, custom_travel_cost: null, custom_journey_type: null, travel_to: null }));
+  const leeg = ritUitReisaanvraag(rij({ xyz_afstand: null, xyz_reiskosten: null, xyz_soort_rit: null, travel_to: null }));
   assert.equal(leeg.kilometers, 0);
   assert.equal(leeg.bedrag, 0);
   assert.equal(leeg.tarief_per_km, undefined);

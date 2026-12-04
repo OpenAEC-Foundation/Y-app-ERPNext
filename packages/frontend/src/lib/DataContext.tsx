@@ -34,13 +34,13 @@ export interface ProjectRecord {
   expected_start_date: string;
   expected_end_date: string;
   company: string;
-  custom_address?: string;
+  xyz_adres?: string;
   customer?: string;
   customer_name?: string;
-  custom_project_manager?: string;
-  custom_project_manager_company?: string;
+  xyz_projectleider?: string;
+  xyz_projectleider_bedrijf?: string;
   sales_order?: string;
-  custom_customer_reference?: string;
+  xyz_klantreferentie?: string;
 }
 
 export interface CustomerRecord {
@@ -103,8 +103,8 @@ export function DataProvider({ children, userRoles }: { children: ReactNode; use
       fetchList<Company>("Company", {
         fields: ["name", "company_name", "abbr"],
         // Uitgeschakelde bedrijven horen niet in een keuzelijst; hun boekingen
-        // blijven wel bestaan. Het vinkje staat op de Company in ERPNext.
-        filters: [["disabled", "=", 0]],
+        // blijven wel bestaan. Het vinkje (`xyz_inactief`) staat op de Company.
+        filters: [["xyz_inactief", "=", 0]],
         limit_page_length: 0,
       }),
       // Fetch employees
@@ -118,13 +118,13 @@ export function DataProvider({ children, userRoles }: { children: ReactNode; use
       // it client-side via the Customer fetch below so search + list show readable names.
       fetchAll<ProjectRecord>(
         "Project",
-        ["name", "project_name", "status", "percent_complete", "expected_start_date", "expected_end_date", "company", "custom_address", "customer", "custom_project_manager", "custom_project_manager_company", "sales_order", "custom_customer_reference"],
+        ["name", "project_name", "status", "percent_complete", "expected_start_date", "expected_end_date", "company", "xyz_adres", "customer", "xyz_projectleider", "xyz_projectleider_bedrijf", "sales_order", "xyz_klantreferentie"],
         [],
         "creation desc"
       ).catch(() =>
         fetchAll<ProjectRecord>(
           "Project",
-          ["name", "project_name", "status", "percent_complete", "expected_start_date", "expected_end_date", "company", "custom_address", "customer", "sales_order"],
+          ["name", "project_name", "status", "percent_complete", "expected_start_date", "expected_end_date", "company", "xyz_adres", "customer", "sales_order"],
           [],
           "creation desc"
         )

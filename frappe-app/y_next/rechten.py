@@ -38,9 +38,9 @@ def concepten_has_permission(doc, ptype: str | None = None, user: str | None = N
 	return doc.owner == (user or frappe.session.user)
 
 
-# Waar een concept zijn koppeling bewaart (custom fields uit setup/custom_fields.json).
-KOPPELING_DOCTYPE = "custom_y_koppeling_doctype"
-KOPPELING_NAAM = "custom_y_koppeling_naam"
+# Waar een concept zijn koppeling bewaart (velden van de laag van XYZ, `openaec_bouw.scherm_y`).
+KOPPELING_DOCTYPE = "xyz_koppeling_doctype"
+KOPPELING_NAAM = "xyz_koppeling_naam"
 
 
 def concept_buiten_tijdlijn(doc, method=None):

@@ -43,7 +43,7 @@ interface PaidInvoice {
   due_date: string;
   company: string;
   payment_terms_template: string;
-  custom_date_paid: string;
+  xyz_betaaldatum: string;
 }
 
 function daysBetween(a: string, b: string): number {
@@ -286,7 +286,7 @@ export default function SalesInvoices() {
       if (fromDate) filters.push(["posting_date", ">=", fromDate]);
       if (toDate) filters.push(["posting_date", "<=", toDate]);
       const list = await fetchList<PaidInvoice>("Sales Invoice", {
-        fields: ["name", "customer_name", "grand_total", "posting_date", "due_date", "company", "payment_terms_template", "custom_date_paid"],
+        fields: ["name", "customer_name", "grand_total", "posting_date", "due_date", "company", "payment_terms_template", "xyz_betaaldatum"],
         filters,
         limit_page_length: 500,
         order_by: "posting_date desc",
@@ -465,7 +465,7 @@ export default function SalesInvoices() {
       .map((inv) => {
         if (!inv.posting_date) return null;
         // Use actual payment date if available, otherwise fall back to due_date
-        const payDate = inv.custom_date_paid || inv.due_date;
+        const payDate = inv.xyz_betaaldatum || inv.due_date;
         if (!payDate) return null;
         const days = daysBetween(inv.posting_date, payDate);
         const termDays = inv.due_date ? daysBetween(inv.posting_date, inv.due_date) : null;

@@ -8,7 +8,7 @@ import { getActiveCompany } from "../lib/instances";
 
 interface SalesOrder {
   name: string;
-  custom_description: string;
+  xyz_omschrijving: string;
   customer_name: string;
   net_total: number;
   transaction_date: string;
@@ -59,7 +59,7 @@ export default function SalesOrders() {
       if (toDate) filters.push(["transaction_date", "<=", toDate]);
       const list = await fetchList<SalesOrder>("Sales Order", {
         fields: [
-          "name", "custom_description", "customer_name", "net_total",
+          "name", "xyz_omschrijving", "customer_name", "net_total",
           "transaction_date", "delivery_date", "status", "per_delivered",
           "per_billed", "company",
         ],
@@ -83,7 +83,7 @@ export default function SalesOrders() {
     return orders.filter(
       (o) =>
         o.name.toLowerCase().includes(q) ||
-        o.custom_description?.toLowerCase().includes(q) ||
+        o.xyz_omschrijving?.toLowerCase().includes(q) ||
         o.customer_name?.toLowerCase().includes(q)
     );
   }, [orders, search]);
@@ -227,7 +227,7 @@ export default function SalesOrders() {
                     {o.name}
                   </a>
                 </td>
-                <td className="px-4 py-3 text-sm text-slate-700">{o.custom_description || "-"}</td>
+                <td className="px-4 py-3 text-sm text-slate-700">{o.xyz_omschrijving || "-"}</td>
                 <td className="px-4 py-3 text-sm text-slate-700">{o.customer_name}</td>
                 <td className="px-4 py-3 text-sm text-slate-500">{o.transaction_date}</td>
                 <td className="px-4 py-3 text-sm text-slate-500">{o.delivery_date || "-"}</td>

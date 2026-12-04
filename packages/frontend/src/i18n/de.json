@@ -502,7 +502,7 @@
   "projects.title": "Projekte",
   "projects.search_placeholder": "Suche nach Projektname, Nummer oder Status...",
   "projects.map_view": "Karte",
-  "projects.map_address_hint": "Füge eine Adresse über das Feld \"custom_address\" in ERPNext hinzu, um Standorte auf der Karte zu sehen.",
+  "projects.map_address_hint": "Füge eine Adresse über das Feld \"xyz_adres\" in ERPNext hinzu, um Standorte auf der Karte zu sehen.",
   "timesheets.title": "Timesheets",
   "timesheets.tab.overview": "Übersicht",
   "timesheets.tab.book_hours": "Stunden buchen",
