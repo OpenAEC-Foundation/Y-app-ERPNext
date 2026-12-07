@@ -55,8 +55,8 @@ interface ConceptRij {
   in_reply_to?: unknown;
   reference_doctype?: unknown;
   reference_name?: unknown;
-  custom_y_koppeling_doctype?: unknown;
-  custom_y_koppeling_naam?: unknown;
+  xyz_koppeling_doctype?: unknown;
+  xyz_koppeling_naam?: unknown;
 }
 
 const tekst = (v: unknown) => String(v ?? "").trim();
@@ -65,8 +65,8 @@ const tekst = (v: unknown) => String(v ?? "").trim();
 export function naarConcept(rij: ConceptRij): ServerConcept {
   // De Frappe-app bewaart de koppeling van een concept in eigen velden, zodat het
   // concept in geen enkele tijdlijn komt; die gaan voor op de gewone verwijzing.
-  const doctype = tekst(rij.custom_y_koppeling_doctype || rij.reference_doctype);
-  const docnaam = tekst(rij.custom_y_koppeling_naam || rij.reference_name);
+  const doctype = tekst(rij.xyz_koppeling_doctype || rij.reference_doctype);
+  const docnaam = tekst(rij.xyz_koppeling_naam || rij.reference_name);
   return {
     name: tekst(rij.name),
     aan: tekst(rij.recipients),
@@ -83,7 +83,7 @@ export function naarConcept(rij: ConceptRij): ServerConcept {
 
 const CONCEPT_VELDEN = ["name", "subject", "content", "recipients", "cc", "bcc", "sender", "modified",
   "in_reply_to", "reference_doctype", "reference_name"];
-const KOPPELING_VELDEN = ["custom_y_koppeling_doctype", "custom_y_koppeling_naam"];
+const KOPPELING_VELDEN = ["xyz_koppeling_doctype", "xyz_koppeling_naam"];
 
 /**
  * De concepten op de server, nieuwste eerst.

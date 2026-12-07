@@ -8,8 +8,12 @@ from frappe.tests import UnitTestCase
 class TestSkelet(UnitTestCase):
 	"""Bewaakt het uitgangspunt: kale ERPNext, geen afhankelijkheden."""
 
-	def test_alleen_erpnext_is_vereist(self):
-		self.assertEqual(frappe.get_hooks("required_apps", app_name="y_next"), ["erpnext"])
+	def test_erpnext_en_het_model_van_xyz_zijn_vereist(self):
+		self.assertEqual(frappe.get_hooks("required_apps", app_name="y_next"), ["erpnext", "openaec_bouw"])
+
+	def test_geen_eigen_doctypes(self):
+		# De gegevens staan in het model van XYZ (openaec_bouw); Y-next is alleen het scherm en zijn api.
+		self.assertEqual(frappe.get_all("DocType", filters={"module": "Y Next"}, pluck="name"), [])
 
 	def test_geen_python_afhankelijkheden(self):
 		pad = os.path.join(os.path.dirname(frappe.get_app_path("y_next")), "pyproject.toml")

@@ -166,12 +166,12 @@ export interface PurchaseInvoiceDefaults {
   currency: string;
 }
 
-const SETTING_DOCTYPE = "Y Next Setting";
+const SETTING_DOCTYPE = "Instelling";
 const SETTING_KEY = "purchase-invoice-defaults";
 /**
  * Onder welk bedrijf een inkoopfactuur standaard valt. Los van het actieve
  * bedrijf in de app: wie in Y-next onder het ene bedrijf werkt, boekt de
- * facturen vaak toch onder het andere. Eén regel in `Y Next Setting`, voor
+ * facturen vaak toch onder het andere. Eén regel in `Instelling`, voor
  * iedereen gelijk; ontbreekt hij, dan beslist de gewone volgorde.
  */
 const INKOOP_BEDRIJF_KEY = "inkoop-bedrijf";
@@ -259,7 +259,7 @@ export async function fetchPurchaseInvoiceDefaults(company: string): Promise<Pur
 /**
  * Onthoud de standaardwaarden voor dit bedrijf.
  *
- * Schrijven naar `Y Next Setting` is op deze instance System-Manager-only (zie
+ * Schrijven naar `Instelling` is op deze instance System-Manager-only (zie
  * `scripts/provision-y-next.mjs`). Een gewone medewerker krijgt daar een 403 —
  * en dan is localStorage de juiste plek: zijn voorkeur blijft op dit apparaat
  * staan in plaats van geruisloos te verdwijnen. De functie meldt via de

@@ -11,7 +11,7 @@
  *
  * - Een ERPNext-tag zou als zichtbare mailmap in de mappenlijst opduiken (zie
  *   `MAIL_TAG_NAME_PREFIX` in `mail-erpnext.ts`).
- * - `Y Next Setting` is voor schrijven System-Manager-only, dus voor een
+ * - `Instelling` is voor schrijven System-Manager-only, dus voor een
  *   gewone medewerker zou de knop een 403 opleveren en dus niets doen. Een
  *   knop die niets doet is erger dan een voorkeur die per apparaat geldt.
  *

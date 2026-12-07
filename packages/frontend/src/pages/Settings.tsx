@@ -67,7 +67,7 @@ function isSettingsTabEnabled(tab: SettingsTab): boolean {
     // /api/instances/<id>/mail-accounts + /api/mail/folders
     case "email-accounts":
       return isFeatureEnabled("webmail");
-    // Geïnstalleerde extensies leven op ERPNext-DocType "Y Next Setting"
+    // Geïnstalleerde extensies leven op ERPNext-DocType "Instelling"
     // (resource-CRUD, geen Express-endpoint meer) — zie extensions/remote.ts.
     case "extensions":
       return isFeatureEnabled("extensions");
@@ -1744,7 +1744,7 @@ function InvoiceEmailSettingsPanel() {
  *      any remotes whose id isn't in the catalog (legacy or ad-hoc installs).
  *
  * Installed extensions live under the `remote-extensions` setting_key on
- * the ERPNext DocType `Y Next Setting` (resource-CRUD, see
+ * the ERPNext DocType `Instelling` (resource-CRUD, see
  * `extensions/remote.ts` — no Express server involved). */
 function ExtensionsPanel({ instanceId }: { instanceId: string }) {
   const { t } = useTranslation();
@@ -1783,7 +1783,7 @@ function ExtensionsPanel({ instanceId }: { instanceId: string }) {
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      // `Y Next Setting` is System Manager-only for write/create (see
+      // `Instelling` is System Manager-only for write/create (see
       // scripts/provision-y-next.mjs) — a non-admin viewer gets a 403 here.
       // Roll back the optimistic update and surface it instead of failing
       // silently, which would otherwise show an "installed" state that

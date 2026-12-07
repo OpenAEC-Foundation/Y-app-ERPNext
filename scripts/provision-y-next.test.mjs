@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readLaag } from "./lib/app-definities.mjs";
 
 import {
   requiredEnv,
@@ -99,7 +100,7 @@ function satisfiedPermsHandler(url) {
 }
 
 /** De DocTypes die dit script zelf aanmaakt (fase 1). */
-const OWN_DOCTYPES = ["Y Meeting Note", "Y Next Setting", "Y Onkostensoort", "Y Km Registratie", "Y Onkosten", "Y Brainstorm Punt", "Y Brainstorm Label", "Y Brainstorm Idee", "Y Werkplek Persoon", "Y Werkplek", "Y Werkplek Boeking", "Y App Lid", "Y App"];
+const OWN_DOCTYPES = ["Vergaderdeelnemer", "Vergaderactiepunt", "Vergaderverslag", "Instelling", "Onkostensoort", "Kilometerregistratie", "Onkosten", "Brainstorm Punt", "Brainstorm Label", "Brainstorm Idee", "Flexplek Persoon", "Flexplek", "Flexplekboeking", "Ecosysteemapp Lid", "Ecosysteemapp"];
 
 /** true voor een GET op de DocType-meta van één van onze eigen doctypes. */
 function isOwnDoctypeUrl(url) {
@@ -142,10 +143,10 @@ test("requiredEnv: strip trailing slash(es) van een expliciete YNEXT_BASE_URL", 
 
 test("buildMeetingNoteDoctype: module/custom/autoname en de exacte veldenlijst", () => {
   const def = buildMeetingNoteDoctype();
-  assert.equal(def.name, "Y Meeting Note");
+  assert.equal(def.name, "Vergaderverslag");
   assert.equal(def.module, "Custom");
   assert.equal(def.custom, 1);
-  assert.equal(def.autoname, "format:YMN-{YYYY}-{#####}");
+  assert.equal(def.autoname, "format:VV-{YYYY}-{#####}");
 
   const byName = Object.fromEntries(def.fields.map((f) => [f.fieldname, f]));
 
@@ -164,15 +165,43 @@ test("buildMeetingNoteDoctype: module/custom/autoname en de exacte veldenlijst",
   assert.equal(byName.linked_name.fieldtype, "Data");
 
   assert.deepEqual(Object.keys(byName).sort(), [
+    "actiepunten",
     "action_points",
+    "agenda",
+    "agenda_tekst",
+    "bedrijf",
+    "begin",
+    "bron",
+    "deelnemers",
+    "einde",
+    "kolom_1",
+    "kolom_2",
     "linked_doctype",
     "linked_name",
+    "locatie",
     "meeting_date",
     "notes",
+    "notulist",
+    "opname",
     "participants",
     "project",
+    "sectie_acties",
+    "sectie_deelnemers",
+    "sectie_opname",
+    "sectie_project",
+    "sectie_verslag",
+    "soort",
+    "status",
     "title",
+    "transcriptie",
+    "vergaderlink",
+    "volgnummer",
+    "voorzitter",
+    "vorige",
   ]);
+  // Deelnemers en actiepunten staan in kindtabellen; de vrije-tekstvelden blijven voor het scherm.
+  assert.equal(byName.deelnemers.options, "Vergaderdeelnemer");
+  assert.equal(byName.actiepunten.options, "Vergaderactiepunt");
 });
 
 test("buildMeetingNoteDoctype: permissions bevatten System Manager en Projects User met volledige CRUD", () => {
@@ -190,7 +219,7 @@ test("buildMeetingNoteDoctype: permissions bevatten System Manager en Projects U
 
 test("buildSettingDoctype: module/custom/autoname en de exacte veldenlijst", () => {
   const def = buildSettingDoctype();
-  assert.equal(def.name, "Y Next Setting");
+  assert.equal(def.name, "Instelling");
   assert.equal(def.module, "Custom");
   assert.equal(def.custom, 1);
   assert.equal(def.autoname, "field:setting_key");
@@ -217,7 +246,7 @@ test("buildSettingDoctype: geen rol All (API weigert die), System Manager heeft 
   assert.equal(byRole["System Manager"].create, 1);
   assert.equal(byRole["System Manager"].delete, 1);
 
-  // Y Next Setting bevat o.a. de geïnstalleerde-extensies-lijst, die draait
+  // Instelling bevat o.a. de geïnstalleerde-extensies-lijst, die draait
   // met de ERPNext-rechten van de kijker (ExtensionHost RPC-bridge).
   // Schrijven/aanmaken is daarom bewust beperkt tot System Manager — een
   // willekeurige Projects User mag alleen lezen, niet zelf een
@@ -256,7 +285,7 @@ test("provision: slaat bestaande DocTypes over (GET 200 -> geen POST)", async ()
   });
   try {
     const result = await provision({ baseUrl: "https://example.frappe.cloud", token: "key:secret" });
-    assert.deepEqual(result.existing.sort(), ["Y App", "Y App Lid", "Y Brainstorm Idee", "Y Brainstorm Label", "Y Brainstorm Punt", "Y Km Registratie", "Y Meeting Note", "Y Next Setting", "Y Onkosten", "Y Onkostensoort", "Y Werkplek", "Y Werkplek Boeking", "Y Werkplek Persoon"]);
+    assert.deepEqual(result.existing.sort(), ["Brainstorm Idee", "Brainstorm Label", "Brainstorm Punt", "Ecosysteemapp", "Ecosysteemapp Lid", "Flexplek", "Flexplek Persoon", "Flexplekboeking", "Instelling", "Kilometerregistratie", "Onkosten", "Onkostensoort", "Vergaderactiepunt", "Vergaderdeelnemer", "Vergaderverslag"]);
     assert.deepEqual(result.created, []);
     const calls = doctypeCalls(mock.calls);
     assert.equal(calls.filter((c) => c.init?.method === "POST").length, 0);
@@ -283,7 +312,7 @@ test("provision: maakt een DocType aan wanneer GET 404 geeft", async () => {
   });
   try {
     const result = await provision({ baseUrl: "https://example.frappe.cloud", token: "key:secret" });
-    assert.deepEqual(result.created.sort(), ["Y App", "Y App Lid", "Y Brainstorm Idee", "Y Brainstorm Label", "Y Brainstorm Punt", "Y Km Registratie", "Y Meeting Note", "Y Next Setting", "Y Onkosten", "Y Onkostensoort", "Y Werkplek", "Y Werkplek Boeking", "Y Werkplek Persoon"]);
+    assert.deepEqual(result.created.sort(), ["Brainstorm Idee", "Brainstorm Label", "Brainstorm Punt", "Ecosysteemapp", "Ecosysteemapp Lid", "Flexplek", "Flexplek Persoon", "Flexplekboeking", "Instelling", "Kilometerregistratie", "Onkosten", "Onkostensoort", "Vergaderactiepunt", "Vergaderdeelnemer", "Vergaderverslag"]);
     assert.deepEqual(result.existing, []);
     const postCalls = doctypeCalls(mock.calls).filter((c) => c.init?.method === "POST");
     assert.equal(postCalls.length, OWN_DOCTYPES.length);
@@ -1083,7 +1112,7 @@ test("ensurePermissions: een doctype dat niet bestaat wordt overgeslagen — gee
 });
 
 test("DEFAULT_MASTER_RECORDS: de onkostensoorten dragen het autoname-veld (field:soort_naam)", () => {
-  const soorten = DEFAULT_MASTER_RECORDS.filter((r) => r.doctype === "Y Onkostensoort");
+  const soorten = DEFAULT_MASTER_RECORDS.filter((r) => r.doctype === "Onkostensoort");
   assert.deepEqual(soorten.map((r) => r.name), ["Reiskosten", "Parkeren", "Materiaal", "Verblijf", "Overig"]);
   for (const s of soorten) {
     // autoname is `field:soort_naam`, dus dat veld moet gelijk zijn aan de naam
@@ -1093,8 +1122,8 @@ test("DEFAULT_MASTER_RECORDS: de onkostensoorten dragen het autoname-veld (field
   }
 });
 
-test("DEFAULT_MASTER_RECORDS: het kilometertarief staat als rij in Y Next Setting", () => {
-  const tarief = DEFAULT_MASTER_RECORDS.find((r) => r.doctype === "Y Next Setting");
+test("DEFAULT_MASTER_RECORDS: het kilometertarief staat als rij in Instelling", () => {
+  const tarief = DEFAULT_MASTER_RECORDS.find((r) => r.doctype === "Instelling");
   assert.ok(tarief, "zonder dit record start een verse site zonder tarief");
   assert.equal(tarief.name, KM_TARIEF_SETTING_KEY);
   assert.equal(tarief.payload.setting_key, KM_TARIEF_SETTING_KEY);
@@ -1106,7 +1135,7 @@ test("DEFAULT_MASTER_RECORDS: het kilometertarief staat als rij in Y Next Settin
 
 test("buildKmRegistratieDoctype: velden, naming en de goedkeurvelden op permlevel 1", () => {
   const def = buildKmRegistratieDoctype();
-  assert.equal(def.name, "Y Km Registratie");
+  assert.equal(def.name, "Kilometerregistratie");
   assert.equal(def.custom, 1);
   assert.equal(def.module, "Custom");
   assert.equal(def.autoname, "format:YKM-{YYYY}-{#####}");
@@ -1135,7 +1164,7 @@ test("buildKmRegistratieDoctype: velden, naming en de goedkeurvelden op permleve
 
 test("buildOnkostenDoctype: velden, naming en de link naar de eigen soortentabel", () => {
   const def = buildOnkostenDoctype();
-  assert.equal(def.name, "Y Onkosten");
+  assert.equal(def.name, "Onkosten");
   assert.equal(def.autoname, "format:YON-{YYYY}-{#####}");
   const byName = Object.fromEntries(def.fields.map((f) => [f.fieldname, f]));
   assert.deepEqual(Object.keys(byName), [
@@ -1143,7 +1172,7 @@ test("buildOnkostenDoctype: velden, naming en de link naar de eigen soortentabel
     "project", "leverancier", "status", "goedgekeurd_door", "goedgekeurd_op",
   ]);
   // Geen HRMS `Expense Claim Type`: die doctype bestaat op deze site niet.
-  assert.equal(byName.soort.options, "Y Onkostensoort");
+  assert.equal(byName.soort.options, "Onkostensoort");
   assert.equal(byName.soort.reqd, 1);
   assert.equal(byName.bedrag.reqd, 1);
   // Het bonnetje is een gewone ERPNext-bijlage, dus géén eigen veld.
@@ -1191,7 +1220,7 @@ test("declaratie-doctypes: medewerkersrollen krijgen if_owner, de werkgever niet
 
 test("buildOnkostensoortDoctype: stamtabel met leesrecht voor medewerkers, beheer voor de werkgever", () => {
   const def = buildOnkostensoortDoctype();
-  assert.equal(def.name, "Y Onkostensoort");
+  assert.equal(def.name, "Onkostensoort");
   assert.equal(def.autoname, "field:soort_naam");
   const byName = Object.fromEntries(def.fields.map((f) => [f.fieldname, f]));
   assert.deepEqual(Object.keys(byName), ["soort_naam", "actief"]);
@@ -1212,7 +1241,7 @@ test("buildOnkostensoortDoctype: stamtabel met leesrecht voor medewerkers, behee
 
 test("isExpressionSeriesAutoname: alleen een kale #-teller telt, geen format:/field:/hash", () => {
   assert.equal(isExpressionSeriesAutoname("HR-TRQ-.YYYY.-.#####"), true);
-  // Y Meeting Note gebruikt `format:` — dat loopt niet via tabSeries.
+  // Vergaderverslag gebruikt `format:` — dat loopt niet via tabSeries.
   assert.equal(isExpressionSeriesAutoname("format:YMN-{YYYY}-{#####}"), false);
   assert.equal(isExpressionSeriesAutoname("field:setting_key"), false);
   assert.equal(isExpressionSeriesAutoname("naming_series:"), false);
@@ -1263,25 +1292,27 @@ test("DEFAULT_NAMING_SERIES_DOCTYPES: de vier HRMS-doctypes staan erbij", () => 
 
 const VELDEN = {
   Project: [
-    { fieldname: "custom_address", label: "Address", fieldtype: "Link", options: "Address", insert_after: "customer" },
+    { fieldname: "xyz_adres", label: "Address", fieldtype: "Link", options: "Address", insert_after: "customer" },
   ],
 };
 const BASIS = "https://example.frappe.cloud";
 const projectMetaUrl = `${BASIS}/api/resource/DocType/Project`;
-const adresVeldUrl = `${BASIS}${CUSTOM_FIELD_RESOURCE}/${encodeURIComponent("Project-custom_address")}`;
+const adresVeldUrl = `${BASIS}${CUSTOM_FIELD_RESOURCE}/${encodeURIComponent("Project-xyz_adres")}`;
 /** Het doctype bestaat en heeft van zichzelf alleen het veld `customer`. */
 const projectMeta = () => ({ status: 200, body: { data: { name: "Project", fields: [{ fieldname: "customer" }] } } });
 
-test("ensureCustomFields: de standaardlijst is die van de app", async () => {
+test("ensureCustomFields: de standaardlijst komt uit de laag van XYZ", async () => {
   const mock = installFetchMock((url) => {
     if (isCustomFieldUrl(url)) return satisfiedCustomFieldHandler();
     return { status: 200, body: { data: { name: "existing", fields: [] } } };
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret" });
-    assert.equal(result.existing.length, 32);
-    assert.ok(result.existing.includes("Project.custom_address"));
-    assert.ok(result.existing.includes("Company.disabled"));
+    const verwacht = Object.values(readLaag("scherm_y")).flat().length;
+    assert.equal(result.existing.length, verwacht);
+    assert.ok(result.existing.includes("Project.xyz_adres"));
+    assert.ok(result.existing.includes("Company.xyz_inactief"));
+    assert.ok(result.existing.every((veld) => veld.split(".")[1].startsWith("xyz_")));
     assert.deepEqual(result.created, []);
   } finally {
     mock.restore();
@@ -1296,7 +1327,7 @@ test("ensureCustomFields: bestaand veld levert geen POST op", async () => {
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN });
-    assert.deepEqual(result, { created: [], existing: ["Project.custom_address"], skipped: [] });
+    assert.deepEqual(result, { created: [], existing: ["Project.xyz_adres"], skipped: [] });
     assert.equal(mock.calls.filter((c) => c.init?.method === "POST").length, 0);
   } finally {
     mock.restore();
@@ -1308,13 +1339,13 @@ test("ensureCustomFields: ontbrekend veld wordt aangemaakt met het doctype erbij
     if (url === projectMetaUrl) return projectMeta();
     if (url === adresVeldUrl && !init?.method) return { status: 404, body: { exc_type: "DoesNotExistError" } };
     if (url === `${BASIS}${CUSTOM_FIELD_RESOURCE}` && init?.method === "POST") {
-      return { status: 200, body: { data: { name: "Project-custom_address" } } };
+      return { status: 200, body: { data: { name: "Project-xyz_adres" } } };
     }
     throw new Error(`Onverwachte call: ${init?.method || "GET"} ${url}`);
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN });
-    assert.deepEqual(result, { created: ["Project.custom_address"], existing: [], skipped: [] });
+    assert.deepEqual(result, { created: ["Project.xyz_adres"], existing: [], skipped: [] });
     const post = mock.calls.find((c) => c.init?.method === "POST");
     assert.deepEqual(JSON.parse(post.init.body), { dt: "Project", ...VELDEN.Project[0] });
     assert.equal(post.init.headers.Authorization, "token key:secret");
@@ -1328,13 +1359,13 @@ test("ensureCustomFields: een veld dat het doctype zelf al heeft wordt niet aang
   // niets aan te maken, en een POST zou op de dubbele veldnaam stranden.
   const mock = installFetchMock((url, init) => {
     if (url === projectMetaUrl) {
-      return { status: 200, body: { data: { name: "Project", fields: [{ fieldname: "custom_address" }] } } };
+      return { status: 200, body: { data: { name: "Project", fields: [{ fieldname: "xyz_adres" }] } } };
     }
     throw new Error(`Onverwachte call: ${init?.method || "GET"} ${url}`);
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN });
-    assert.deepEqual(result, { created: [], existing: ["Project.custom_address"], skipped: [] });
+    assert.deepEqual(result, { created: [], existing: ["Project.xyz_adres"], skipped: [] });
     assert.equal(mock.calls.length, 1);
   } finally {
     mock.restore();
@@ -1348,7 +1379,7 @@ test("ensureCustomFields: een doctype dat niet bestaat wordt overgeslagen", asyn
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN });
-    assert.deepEqual(result, { created: [], existing: [], skipped: ["Project.custom_address"] });
+    assert.deepEqual(result, { created: [], existing: [], skipped: ["Project.xyz_adres"] });
     assert.equal(mock.calls.length, 1);
   } finally {
     mock.restore();
@@ -1363,7 +1394,7 @@ test("ensureCustomFields: een onverwachte status gooit met de status erin", asyn
   try {
     await assert.rejects(
       () => ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN }),
-      /Project\.custom_address.*500/
+      /Project\.xyz_adres.*500/
     );
   } finally {
     mock.restore();
@@ -1386,7 +1417,7 @@ test("provision: de veldenfase komt na de doctypes en vóór de rechten", async 
   });
   try {
     const result = await provision({ baseUrl: BASIS, token: "key:secret" });
-    assert.equal(result.customFields.existing.length, 32);
+    assert.equal(result.customFields.existing.length, Object.values(readLaag("scherm_y")).flat().length);
     assert.ok(order.indexOf("doctype") < order.indexOf("veld"));
     assert.ok(order.lastIndexOf("veld") < order.indexOf("perm"));
   } finally {

@@ -7,7 +7,7 @@
  *    ook samengestelde nummers als `2024-0142` per deel matchen ("delen van
  *    het projectnummer") — pure jaartallen (19xx/20xx) worden als los token
  *    genegeerd om false positives te voorkomen;
- *  - de klantreferentie (`custom_customer_reference`, bv. `JM24-026`);
+ *  - de klantreferentie (`xyz_klantreferentie`, bv. `JM24-026`);
  *  - de projectnaam (`project_name`).
  *
  * Bewust GEEN afzender/klantnaam-weging: veel projecten delen dezelfde klant
@@ -53,7 +53,7 @@ function strongTokensFor(p: ProjectRecord): Set<string> {
   for (const tok of tokenizeForMatch(projectNumber(p))) {
     if (!YEAR_TOKEN.test(tok)) out.add(tok);
   }
-  for (const tok of tokenizeForMatch(p.custom_customer_reference)) {
+  for (const tok of tokenizeForMatch(p.xyz_klantreferentie)) {
     if (!YEAR_TOKEN.test(tok)) out.add(tok);
   }
   return out;
@@ -96,7 +96,7 @@ export function matchProjectFromMail(
 
   for (const p of projects) {
     const strongToks = strongTokensFor(p);
-    const refToks = new Set(tokenizeForMatch(p.custom_customer_reference).filter((t) => !YEAR_TOKEN.test(t)));
+    const refToks = new Set(tokenizeForMatch(p.xyz_klantreferentie).filter((t) => !YEAR_TOKEN.test(t)));
     const nameHay = `${projectNumber(p)} ${p.project_name}`.toLowerCase();
 
     let score = 0;

@@ -2,7 +2,7 @@
  * Detect, per employee, which workdays in a date range have no booking.
  *
  * `kind = "hours"` checks for Timesheet → time_logs entries (default).
- * `kind = "km"`    checks for `Y Km Registratie` documents.
+ * `kind = "km"`    checks for `Kilometerregistratie` documents.
  *
  * Workdays come EXCLUSIVELY from the employee's active Shift Plan Assignment
  * → Shift Plan → repeat_on_days. Employees without a Shift Plan are skipped.
@@ -12,7 +12,7 @@
  *     Company.default_holiday_list as fallback) — see lib/employeeHolidays.ts
  *   - Dutch national holidays as a last-resort fallback (lib/holidays.ts)
  *   - Days before the employee's date_of_joining
- *   - Days where a Timesheet Detail or a Y Km Registratie exists
+ *   - Days where a Timesheet Detail or a Kilometerregistratie exists
  *   - Days covered by an approved (docstatus=1) Leave Application
  */
 
@@ -101,7 +101,7 @@ export async function fetchEmployeeShiftWorkdays(
 
 /**
  * For each employee, return the list of workdays in [from, to] with no
- * Timesheet (kind="hours") or Y Km Registratie (kind="km") entry.
+ * Timesheet (kind="hours") or Kilometerregistratie (kind="km") entry.
  */
 export async function fetchMissingDaysForEmployees(
   employees: EmployeeLite[],

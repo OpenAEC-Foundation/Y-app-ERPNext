@@ -549,7 +549,7 @@ export async function listMessages(limit: number = DEFAULT_MESSAGE_LIMIT): Promi
   invalidateCache(MESSAGE_DOCTYPE);
 
   // Het archief van vóór de Notification Log-messenger leest parallel mee;
-  // op installaties zonder "Y Bericht" is dat een lege lijst (zie
+  // op installaties zonder "Chatbericht" is dat een lege lijst (zie
   // `berichten-archief.ts`).
   const [rows, archief] = await Promise.all([
     fetchList<NotificationLogRow>(MESSAGE_DOCTYPE, {

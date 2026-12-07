@@ -2,7 +2,7 @@
  * Het standaard lettertype voor uitgaande e-mail — één instelling voor de
  * hele organisatie.
  *
- * Opgeslagen als rij in het sleutel/waarde-doctype `Y Next Setting` onder
+ * Opgeslagen als rij in het sleutel/waarde-doctype `Instelling` onder
  * `mail-opmaak`, net als het kilometertarief. Schrijven op dat doctype is
  * System-Manager-only, en dat is hier de bedoeling: het is een huisstijlkeuze,
  * geen persoonlijke voorkeur. `saveMailOpmaak` meldt via zijn returnwaarde of
@@ -20,7 +20,7 @@
 import { updateDocument, createDocument, ApiError } from "./erpnext.ts";
 import { leesInstelling } from "./instelling.ts";
 
-const SETTING_DOCTYPE = "Y Next Setting";
+const SETTING_DOCTYPE = "Instelling";
 export const MAIL_OPMAAK_SETTING_KEY = "mail-opmaak";
 
 /** Wat er aan opmaak vastligt voor uitgaande post. */

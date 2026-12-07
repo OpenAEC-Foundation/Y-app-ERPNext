@@ -1,8 +1,8 @@
 /**
- * Archief-adapter voor het oude "Y Bericht"-doctype.
+ * Archief-adapter voor het oude "Chatbericht"-doctype.
  *
  * Oudere Y-next-installaties bewaarden chat in een eigen custom doctype
- * "Y Bericht" (afzender/ontvanger/bericht/gelezen). De messenger draait
+ * "Chatbericht" (afzender/ontvanger/bericht/gelezen). De messenger draait
  * inmiddels op `Notification Log` (zie `messages-erpnext.ts`), en die
  * geschiedenis laat zich niet migreren zonder de afzender te vervalsen:
  * Frappe zet `owner` — het enige afzenderveld dat de nieuwe messenger
@@ -24,7 +24,7 @@ import { berichtSleutel } from "./berichten-reacties.ts";
 import { htmlToText, isSafeFileUrl, type ErpMessage } from "./messages-erpnext.ts";
 
 /** Het oude doctype. Eén constante zodat tests niet gokken. */
-export const ARCHIEF_DOCTYPE = "Y Bericht";
+export const ARCHIEF_DOCTYPE = "Chatbericht";
 
 /**
  * Prefix voor docnamen uit het archief. De UI gebruikt `name` als handvat;
@@ -37,7 +37,7 @@ export function isArchiefNaam(name: string): boolean {
   return name.startsWith(ARCHIEF_PREFIX);
 }
 
-/** Ruwe rij zoals `fetchList` hem uit "Y Bericht" teruggeeft. */
+/** Ruwe rij zoals `fetchList` hem uit "Chatbericht" teruggeeft. */
 interface ArchiefRij {
   name?: unknown;
   afzender?: unknown;

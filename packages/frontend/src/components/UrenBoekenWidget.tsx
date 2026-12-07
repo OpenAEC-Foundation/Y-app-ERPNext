@@ -389,7 +389,7 @@ export default function UrenBoekenWidget({
               project: log.project || "",
               from_time: log.from_time || "",
               task: log.task || "",
-              task_name: (log as any).custom_subject || log.task_name,
+              task_name: (log as any).xyz_onderwerp || log.task_name,
               description: log.description,
               billable: (log as any).is_billable,
               // docstatus=1 (submitted) timesheets reject time_logs edits from

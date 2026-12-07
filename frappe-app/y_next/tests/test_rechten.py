@@ -306,13 +306,13 @@ class TestConceptBuitenDeTijdlijn(RechtenTestCase):
 		(rij,) = frappe.get_list(
 			"Communication",
 			filters={"name": naam},
-			fields=["name", "content", "custom_y_koppeling_doctype", "custom_y_koppeling_naam"],
+			fields=["name", "content", "xyz_koppeling_doctype", "xyz_koppeling_naam"],
 		)
-		self.assertEqual((rij.custom_y_koppeling_doctype, rij.custom_y_koppeling_naam), ("Project", self.project))
+		self.assertEqual((rij.xyz_koppeling_doctype, rij.xyz_koppeling_naam), ("Project", self.project))
 		concept = frappe.get_doc("Communication", naam)
 		concept.content = "<p>Aangepast</p>"
 		concept.save()
-		self.assertEqual(frappe.db.get_value("Communication", naam, "custom_y_koppeling_naam"), self.project)
+		self.assertEqual(frappe.db.get_value("Communication", naam, "xyz_koppeling_naam"), self.project)
 		self.assertFalse(frappe.db.exists("Communication Link", {"parent": naam}))
 
 	def test_koppelen_via_mail_bijwerken_gaat_ook_niet_naar_de_tijdlijn(self):
@@ -323,7 +323,7 @@ class TestConceptBuitenDeTijdlijn(RechtenTestCase):
 		roep("mail_bijwerken", naam=naam, reference_doctype="Project", reference_name=self.project)
 		frappe.set_user("Administrator")
 		self.assertEqual(frappe.db.get_value("Communication", naam, ["reference_doctype", "reference_name"]), (None, None))
-		self.assertEqual(frappe.db.get_value("Communication", naam, "custom_y_koppeling_naam"), self.project)
+		self.assertEqual(frappe.db.get_value("Communication", naam, "xyz_koppeling_naam"), self.project)
 		self.assertFalse(self.in_tijdlijn(self.BEHEERDER, "Project", self.project, naam))
 
 	def test_verstuurde_mail_staat_gewoon_in_de_tijdlijn(self):
@@ -357,7 +357,7 @@ class TestConceptBuitenDeTijdlijn(RechtenTestCase):
 		for doctype, docnaam in (("Contact", self.contact), ("Customer", self.KLANT), ("Project", self.project)):
 			with self.subTest(doctype=doctype):
 				self.assertFalse(self.in_tijdlijn(self.BEHEERDER, doctype, docnaam, naam))
-		self.assertEqual(frappe.db.get_value("Communication", naam, "custom_y_koppeling_naam"), self.project)
+		self.assertEqual(frappe.db.get_value("Communication", naam, "xyz_koppeling_naam"), self.project)
 
 
 def postbusrechten(gebruiker: str) -> set[str]:
@@ -439,60 +439,3 @@ class TestPostbusrechten(RechtenTestCase):
 		frappe.db.delete("User Permission", {"user": KEES, "allow": "Email Account"})
 		install.sync_all()
 		self.assertEqual(postbusrechten(KEES), {"Y Bus Een"})
-
-
-class TestBerichtenArchief(RechtenTestCase):
-	"""`Y Bericht`: het archief van de berichten van vóór Notification Log, alleen-lezen."""
-
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		maak_gebruiker(BEHEER, "Beheer", rollen=("System Manager",))
-
-	def setUp(self):
-		frappe.set_user("Administrator")
-		self.naam = frappe.get_doc(
-			{"doctype": "Y Bericht", "afzender": ANNA, "ontvanger": BRAM, "bericht": "<p>Oud bericht</p>"}
-		).insert().name
-		self.addCleanup(frappe.db.delete, "Y Bericht", {"name": self.naam})
-
-	def zichtbaar(self, gebruiker: str) -> bool:
-		frappe.set_user(gebruiker)
-		return bool(frappe.get_list("Y Bericht", filters={"name": self.naam}, pluck="name"))
-
-	def test_hoort_bij_de_app(self):
-		self.assertEqual(frappe.db.get_value("DocType", "Y Bericht", ["module", "custom"]), ("Y Next", 0))
-		meta = frappe.get_meta("Y Bericht")
-		for veld in ("afzender", "ontvanger", "bericht", "gelezen", "afbeelding"):
-			self.assertTrue(meta.has_field(veld), veld)
-
-	def test_alleen_afzender_en_ontvanger_lezen_het(self):
-		self.assertTrue(self.zichtbaar(ANNA))
-		self.assertTrue(self.zichtbaar(BRAM))
-		for ander in (PIETER, BEHEER):
-			with self.subTest(ander=ander):
-				self.assertFalse(self.zichtbaar(ander))
-				self.assertFalse(frappe.has_permission("Y Bericht", "read", doc=self.naam, user=ander))
-
-	def test_ontvanger_zet_alleen_het_gelezen_vinkje(self):
-		frappe.set_user(BRAM)
-		bericht = frappe.get_doc("Y Bericht", self.naam)
-		bericht.gelezen = 1
-		bericht.save()
-		self.assertEqual(frappe.db.get_value("Y Bericht", self.naam, "gelezen"), 1)
-
-		bericht.bericht = "<p>Anders</p>"
-		self.assertRaises(frappe.ValidationError, bericht.save)
-
-		frappe.set_user(ANNA)
-		self.assertFalse(frappe.has_permission("Y Bericht", "write", doc=self.naam, user=ANNA))
-
-	def test_het_archief_groeit_niet(self):
-		for gebruiker in (ANNA, PIETER):
-			with self.subTest(gebruiker=gebruiker):
-				frappe.set_user(gebruiker)
-				self.assertRaises(
-					frappe.PermissionError,
-					frappe.get_doc({"doctype": "Y Bericht", "afzender": gebruiker, "ontvanger": BRAM, "bericht": "x"}).insert,
-				)
-				self.assertFalse(frappe.has_permission("Y Bericht", "delete", doc=self.naam, user=gebruiker))

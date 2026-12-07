@@ -1,10 +1,10 @@
 /**
  * Kilometers via de reisaanvraag (HRMS `Travel Request`).
  *
- * Sommige sites vergoeden kilometers niet via Y-Next' eigen `Y Km Registratie`
+ * Sommige sites vergoeden kilometers niet via Y-Next' eigen `Kilometerregistratie`
  * maar via één `Travel Request` per medewerker per maand, met een regel per
- * rit (`Travel Itinerary`: `departure_date`, `custom_distance`,
- * `custom_journey_type`, `custom_travel_cost`). De werkgever dient die
+ * rit (`Travel Itinerary`: `departure_date`, `xyz_afstand`,
+ * `xyz_soort_rit`, `xyz_reiskosten`). De werkgever dient die
  * reisaanvraag aan het eind van de maand in. Een rit die Y-Next dan in zijn
  * eigen doctype zet, komt daar nooit terecht.
  *
@@ -13,7 +13,7 @@
  * zelf niet), houdt de totale afstand en de kostenregel bij, en kent het
  * tarief van de maand. Y-Next vraagt één keer (`actie: "info"`) of het er is,
  * en leest en schrijft ritten dan hier; anders blijft alles bij
- * `Y Km Registratie` (zie `declaraties.ts`).
+ * `Kilometerregistratie` (zie `declaraties.ts`).
  *
  * Een rit uit de reisaanvraag heeft dezelfde vorm als een `KmRegistratie`, met
  * als `name` de naam van de itinerary-regel en `reisaanvraag` gevuld. Aan dat
@@ -35,9 +35,9 @@ export interface RuweReisRij {
   departure_date?: string | null;
   travel_from?: string | null;
   travel_to?: string | null;
-  custom_distance?: number | null;
-  custom_journey_type?: string | null;
-  custom_travel_cost?: number | null;
+  xyz_afstand?: number | null;
+  xyz_soort_rit?: string | null;
+  xyz_reiskosten?: number | null;
 }
 
 const VELDEN = [
@@ -46,9 +46,9 @@ const VELDEN = [
   "`tabTravel Itinerary`.departure_date as departure_date",
   "`tabTravel Itinerary`.travel_from as travel_from",
   "`tabTravel Itinerary`.travel_to as travel_to",
-  "`tabTravel Itinerary`.custom_distance as custom_distance",
-  "`tabTravel Itinerary`.custom_journey_type as custom_journey_type",
-  "`tabTravel Itinerary`.custom_travel_cost as custom_travel_cost",
+  "`tabTravel Itinerary`.xyz_afstand as xyz_afstand",
+  "`tabTravel Itinerary`.xyz_soort_rit as xyz_soort_rit",
+  "`tabTravel Itinerary`.xyz_reiskosten as xyz_reiskosten",
 ];
 
 /** Een adres uit ERPNext op één regel: regeleinden weg, geen komma aan het eind. */
@@ -57,9 +57,9 @@ function eenRegel(adres?: string | null): string {
 }
 
 export function ritUitReisaanvraag(r: RuweReisRij): KmRegistratie {
-  const afstand = Number(r.custom_distance) || 0;
-  const bedrag = Number(r.custom_travel_cost) || 0;
-  const retour = r.custom_journey_type === "Return";
+  const afstand = Number(r.xyz_afstand) || 0;
+  const bedrag = Number(r.xyz_reiskosten) || 0;
+  const retour = r.xyz_soort_rit === "Return";
   return {
     name: r.rij,
     reisaanvraag: r.name,

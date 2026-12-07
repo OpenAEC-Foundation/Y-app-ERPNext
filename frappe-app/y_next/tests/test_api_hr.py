@@ -16,10 +16,10 @@ INSTELLING = "km-via-reisaanvraag"
 
 def zet_instelling(waarde: str | None):
 	"""Zet of verwijdert de keuze van de beheerder om kilometers via reisaanvragen te boeken."""
-	if frappe.db.exists("Y Next Setting", INSTELLING):
-		frappe.delete_doc("Y Next Setting", INSTELLING, ignore_permissions=True, force=True)
+	if frappe.db.exists("Instelling", INSTELLING):
+		frappe.delete_doc("Instelling", INSTELLING, ignore_permissions=True, force=True)
 	if waarde is not None:
-		frappe.get_doc({"doctype": "Y Next Setting", "setting_key": INSTELLING, "setting_value": waarde}).insert(
+		frappe.get_doc({"doctype": "Instelling", "setting_key": INSTELLING, "setting_value": waarde}).insert(
 			ignore_permissions=True
 		)
 
@@ -68,7 +68,7 @@ class TestMetHrms(IntegrationTestCase):
 		cls.bram = maak_medewerker(BRAM, "Bram")
 		maak_gebruiker(HR, "Hr", rollen=("HR User",))
 		zet_instelling("1")
-		frappe.db.set_value("Y Next Setting", "km-tarief", "setting_value", "0.25")
+		frappe.db.set_value("Instelling", "km-tarief", "setting_value", "0.25")
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -90,18 +90,18 @@ class TestMetHrms(IntegrationTestCase):
 			{"dubbel": False, "proef": False, "nieuwe_reisaanvraag": True, "afstand": 40.0, "tarief": 0.25, "bedrag": 10.0, "ritten": 1},
 		)
 		aanvraag = frappe.get_doc("Travel Request", eerste["reisaanvraag"])
-		self.assertEqual((str(aanvraag.custom_from_date), str(aanvraag.custom_to_date)), ("2031-03-01", "2031-03-31"))
+		self.assertEqual((str(aanvraag.xyz_van), str(aanvraag.xyz_tot)), ("2031-03-01", "2031-03-31"))
 		self.assertEqual(aanvraag.employee, self.anna)
 		rit = aanvraag.itinerary[0]
 		self.assertEqual((rit.name, rit.travel_from, rit.travel_to), (eerste["rij"], "Kantoor", "Bouwplaats"))
-		self.assertEqual((rit.custom_distance, rit.custom_journey_type, rit.custom_travel_cost), (40.0, "Return", 10.0))
+		self.assertEqual((rit.xyz_afstand, rit.xyz_soort_rit, rit.xyz_reiskosten), (40.0, "Return", 10.0))
 
 		# Een tweede rit in dezelfde maand komt in dezelfde reisaanvraag.
 		tweede = self.boek(datum="2031-03-12", kilometers="10")
 		self.assertEqual((tweede["reisaanvraag"], tweede["nieuwe_reisaanvraag"]), (eerste["reisaanvraag"], False))
 		self.assertEqual((tweede["totaal_afstand"], tweede["totaal_kosten"], tweede["ritten"]), (50.0, 12.5, 2))
 		aanvraag.reload()
-		self.assertEqual(aanvraag.custom_total_distance, 50.0)
+		self.assertEqual(aanvraag.xyz_afstand_totaal, 50.0)
 		reiskosten = [regel for regel in aanvraag.costings if regel.expense_type == "Travel"]
 		self.assertEqual([regel.total_amount for regel in reiskosten], [12.5])
 
@@ -137,7 +137,7 @@ class TestMetHrms(IntegrationTestCase):
 		)
 		self.assertEqual((gewijzigd["tarief"], gewijzigd["bedrag"], gewijzigd["totaal_afstand"]), (0.25, 12.5, 80.0))
 		rit = frappe.get_doc("Travel Request", eerste["reisaanvraag"]).itinerary[0]
-		self.assertEqual((rit.travel_from, str(rit.departure_date)[:10], rit.custom_distance), ("Thuis", "2031-07-09", 50.0))
+		self.assertEqual((rit.travel_from, str(rit.departure_date)[:10], rit.xyz_afstand), ("Thuis", "2031-07-09", 50.0))
 
 		self.assertRaisesRegex(
 			frappe.ValidationError,

@@ -43,10 +43,10 @@ class TestConceptKoppelingInDeBundel(UnitTestCase):
 			code = bestand.read()
 		verwacht = (
 			# De concepten worden opgevraagd mét de eigen velden ...
-			r"`custom_y_koppeling_doctype`,`custom_y_koppeling_naam`\]",
+			r"`xyz_koppeling_doctype`,`xyz_koppeling_naam`\]",
 			# ... en die gaan voor op de gewone verwijzing.
-			r"\.custom_y_koppeling_doctype\|\|\w+\.reference_doctype",
-			r"\.custom_y_koppeling_naam\|\|\w+\.reference_name",
+			r"\.xyz_koppeling_doctype\|\|\w+\.reference_doctype",
+			r"\.xyz_koppeling_naam\|\|\w+\.reference_name",
 		)
 		for stuk in verwacht:
 			self.assertTrue(re.search(stuk, code), f"ontbreekt in {webmail}: {stuk}")

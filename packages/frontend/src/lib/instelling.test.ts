@@ -19,7 +19,7 @@ test("leesInstelling: geeft de waarde van een bestaande instelling", async () =>
   try {
     assert.equal(await leesInstelling("instelling-a"), "[1,2]");
     const url = new URL(mock.calls[0], "http://x");
-    assert.equal(decodeURIComponent(url.pathname), "/api/resource/Y Next Setting");
+    assert.equal(decodeURIComponent(url.pathname), "/api/resource/Instelling");
     assert.deepEqual(JSON.parse(url.searchParams.get("filters") || "[]"), [["name", "=", "instelling-a"]]);
   } finally {
     mock.restore();

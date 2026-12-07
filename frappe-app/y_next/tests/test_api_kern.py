@@ -378,17 +378,17 @@ class TestMogelijkheden(ApiTestCase):
 		self.assertFalse(roep("y_next_mogelijkheden")["mailserver_ingesteld"])
 
 	def test_interne_paginas_staan_uit_tot_de_beheerder_ze_aanzet(self):
-		frappe.db.delete("Y Next Setting", {"name": "interne-paginas"})
+		frappe.db.delete("Instelling", {"name": "interne-paginas"})
 		self.assertEqual(
 			roep("y_next_mogelijkheden")["paginas"],
 			{"werkplekken": False, "ecosysteem": False, "brainstorm": False},
 		)
 		frappe.get_doc(
-			{"doctype": "Y Next Setting", "setting_key": "interne-paginas", "setting_value": "Werkplekken, brainstorm"}
+			{"doctype": "Instelling", "setting_key": "interne-paginas", "setting_value": "Werkplekken, brainstorm"}
 		).insert(ignore_permissions=True)
 		self.assertEqual(
 			roep("y_next_mogelijkheden")["paginas"],
 			{"werkplekken": True, "ecosysteem": False, "brainstorm": True},
 		)
-		frappe.db.set_value("Y Next Setting", "interne-paginas", "setting_value", "alle")
+		frappe.db.set_value("Instelling", "interne-paginas", "setting_value", "alle")
 		self.assertTrue(all(roep("y_next_mogelijkheden")["paginas"].values()))
