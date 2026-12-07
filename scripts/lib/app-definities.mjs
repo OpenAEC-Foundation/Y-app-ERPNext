@@ -1,9 +1,10 @@
 /**
  * De definities van de Frappe-app, voor de scripts van de publicatieroute.
  *
- * Wat een site nodig heeft staat op twee plekken, elk één keer: de doctypes in
- * het model van XYZ (openaec-xyz, `apps/openaec_bouw/.../doctype/`), de velden
- * op standaarddoctypes, de rechten en de stamgegevens in `frappe-app/y_next/`.
+ * Wat een site nodig heeft staat op twee plekken, elk één keer: de doctypes en
+ * de velden op standaarddoctypes in het model van XYZ (openaec-xyz,
+ * `apps/openaec_bouw/.../doctype/` en `data/laag.json`), de rechten en de
+ * stamgegevens in `frappe-app/y_next/`.
  * De apps passen die definities toe bij de installatie; het
  * provisioneringsscript leest ze hier en zet ze via de REST-API op een site
  * zonder de apps.
@@ -26,10 +27,24 @@ export function modelDir(env = process.env) {
 
 /**
  * Leest een definitiebestand uit `frappe-app/y_next/setup/`.
- * @param {string} name — bijvoorbeeld "custom_fields.json"
+ * @param {string} name — bijvoorbeeld "permissions.json"
  */
 export function readSetup(name) {
   return JSON.parse(readFileSync(join(APP_PACKAGE, "setup", name), "utf8"));
+}
+
+/**
+ * De velden die een onderdeel van XYZ op standaarddoctypes zet, uit
+ * `data/laag.json` van het model; voor het scherm van Y: "scherm_y".
+ * @param {string} onderdeel
+ * @returns {Record<string, object[]>}
+ */
+export function readLaag(onderdeel, env = process.env) {
+  const dir = modelDir(env);
+  if (!dir) throw new Error("Het model van XYZ is niet gevonden: zet XYZ_MODEL op de map doctype van openaec_bouw");
+  const laag = JSON.parse(readFileSync(join(dir, "..", "..", "data", "laag.json"), "utf8"));
+  if (!laag[onderdeel]) throw new Error(`Onderdeel "${onderdeel}" staat niet in laag.json van XYZ`);
+  return laag[onderdeel];
 }
 
 /**

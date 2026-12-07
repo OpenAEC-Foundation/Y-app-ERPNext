@@ -17,7 +17,7 @@ const HUISSTIJL = huisstijlUitBedrijf({
   name: "Voorbeeld Bouw B.V.",
   company_logo: "/files/logo-voorbeeld.png",
   website: "https://www.voorbeeld.nl",
-  custom_linkedin_url: "https://www.linkedin.com/company/voorbeeld",
+  linkedin: "https://www.linkedin.com/company/voorbeeld",
 });
 
 const PERSOON = {

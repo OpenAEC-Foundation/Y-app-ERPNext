@@ -591,7 +591,7 @@
   "projects.title": "Projects",
   "projects.search_placeholder": "Search by project name, number or status...",
   "projects.map_view": "Map",
-  "projects.map_address_hint": "Add an address via the \"custom_address\" field in ERPNext to see locations on the map.",
+  "projects.map_address_hint": "Add an address via the \"xyz_adres\" field in ERPNext to see locations on the map.",
   "timesheets.title": "Timesheets",
   "timesheets.tab.overview": "Overview",
   "timesheets.tab.book_hours": "Book hours",

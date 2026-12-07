@@ -561,7 +561,7 @@ export default function InvoiceModal({
   // per modal open so per-row enrichment (medewerker, taak) doesn't hammer
   // the API every expand.
   const [tsParents, setTsParents] = useState<Map<string, { employee_name: string; time_logs: Array<{ name: string; task?: string; task_name?: string; description?: string }> }>>(new Map());
-  // Map: Task name → custom_billing_type. Used to tag each uren-rij with
+  // Map: Task name → xyz_facturering. Used to tag each uren-rij with
   // "Op factuur" / "Niet op factuur" based on whether the linked task is
   // a Timesheet-based task (printed on the Smart Urenstaat format) or a fixed
   // price task (linked but not detailed on the print).
@@ -870,13 +870,13 @@ export default function InvoiceModal({
       const out = new Map<string, { employee_name: string; time_logs: Array<{ name: string; task?: string; task_name?: string; description?: string }> }>();
       await Promise.all(names.map(async (tsName) => {
         try {
-          const d = await fetchDocument<{ employee_name?: string; time_logs?: Array<{ name: string; task?: string; task_name?: string; description?: string; custom_subject?: string }> }>("Timesheet", tsName);
+          const d = await fetchDocument<{ employee_name?: string; time_logs?: Array<{ name: string; task?: string; task_name?: string; description?: string; xyz_onderwerp?: string }> }>("Timesheet", tsName);
           out.set(tsName, {
             employee_name: d.employee_name || "",
             time_logs: (d.time_logs || []).map(l => ({
               name: l.name,
               task: l.task,
-              task_name: l.task_name || l.custom_subject,
+              task_name: l.task_name || l.xyz_onderwerp,
               description: l.description,
             })),
           });
@@ -884,7 +884,7 @@ export default function InvoiceModal({
       }));
       if (!cancelled) setTsParents(out);
 
-      // Bonus pass: load custom_billing_type for every Task referenced by a
+      // Bonus pass: load xyz_facturering for every Task referenced by a
       // time_log. Used to mark each uren-row as "wordt geprint" (Timesheet
       // based) or "niet geprint" (Fixed Cost / vaste prijs).
       //
@@ -898,8 +898,8 @@ export default function InvoiceModal({
         const m = new Map<string, string>();
         await Promise.all(Array.from(taskIds).map(async (tid) => {
           try {
-            const td = await fetchDocument<{ custom_billing_type?: string }>("Task", tid);
-            if (td.custom_billing_type) m.set(tid, td.custom_billing_type);
+            const td = await fetchDocument<{ xyz_facturering?: string }>("Task", tid);
+            if (td.xyz_facturering) m.set(tid, td.xyz_facturering);
           } catch { /* ignore */ }
         }));
         if (!cancelled) {

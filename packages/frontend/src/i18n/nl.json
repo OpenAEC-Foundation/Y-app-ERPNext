@@ -591,7 +591,7 @@
   "projects.title": "Projecten",
   "projects.search_placeholder": "Zoek op projectnaam, nummer of status...",
   "projects.map_view": "Kaart",
-  "projects.map_address_hint": "Voeg een adres toe via het veld \"custom_address\" in ERPNext om locaties op de kaart te zien.",
+  "projects.map_address_hint": "Voeg een adres toe via het veld \"xyz_adres\" in ERPNext om locaties op de kaart te zien.",
   "timesheets.title": "Timesheets",
   "timesheets.tab.overview": "Overzicht",
   "timesheets.tab.book_hours": "Uren boeken",

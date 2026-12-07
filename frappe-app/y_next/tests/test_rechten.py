@@ -306,13 +306,13 @@ class TestConceptBuitenDeTijdlijn(RechtenTestCase):
 		(rij,) = frappe.get_list(
 			"Communication",
 			filters={"name": naam},
-			fields=["name", "content", "custom_y_koppeling_doctype", "custom_y_koppeling_naam"],
+			fields=["name", "content", "xyz_koppeling_doctype", "xyz_koppeling_naam"],
 		)
-		self.assertEqual((rij.custom_y_koppeling_doctype, rij.custom_y_koppeling_naam), ("Project", self.project))
+		self.assertEqual((rij.xyz_koppeling_doctype, rij.xyz_koppeling_naam), ("Project", self.project))
 		concept = frappe.get_doc("Communication", naam)
 		concept.content = "<p>Aangepast</p>"
 		concept.save()
-		self.assertEqual(frappe.db.get_value("Communication", naam, "custom_y_koppeling_naam"), self.project)
+		self.assertEqual(frappe.db.get_value("Communication", naam, "xyz_koppeling_naam"), self.project)
 		self.assertFalse(frappe.db.exists("Communication Link", {"parent": naam}))
 
 	def test_koppelen_via_mail_bijwerken_gaat_ook_niet_naar_de_tijdlijn(self):
@@ -323,7 +323,7 @@ class TestConceptBuitenDeTijdlijn(RechtenTestCase):
 		roep("mail_bijwerken", naam=naam, reference_doctype="Project", reference_name=self.project)
 		frappe.set_user("Administrator")
 		self.assertEqual(frappe.db.get_value("Communication", naam, ["reference_doctype", "reference_name"]), (None, None))
-		self.assertEqual(frappe.db.get_value("Communication", naam, "custom_y_koppeling_naam"), self.project)
+		self.assertEqual(frappe.db.get_value("Communication", naam, "xyz_koppeling_naam"), self.project)
 		self.assertFalse(self.in_tijdlijn(self.BEHEERDER, "Project", self.project, naam))
 
 	def test_verstuurde_mail_staat_gewoon_in_de_tijdlijn(self):
@@ -357,7 +357,7 @@ class TestConceptBuitenDeTijdlijn(RechtenTestCase):
 		for doctype, docnaam in (("Contact", self.contact), ("Customer", self.KLANT), ("Project", self.project)):
 			with self.subTest(doctype=doctype):
 				self.assertFalse(self.in_tijdlijn(self.BEHEERDER, doctype, docnaam, naam))
-		self.assertEqual(frappe.db.get_value("Communication", naam, "custom_y_koppeling_naam"), self.project)
+		self.assertEqual(frappe.db.get_value("Communication", naam, "xyz_koppeling_naam"), self.project)
 
 
 def postbusrechten(gebruiker: str) -> set[str]:

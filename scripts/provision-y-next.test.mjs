@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readLaag } from "./lib/app-definities.mjs";
 
 import {
   requiredEnv,
@@ -1291,25 +1292,27 @@ test("DEFAULT_NAMING_SERIES_DOCTYPES: de vier HRMS-doctypes staan erbij", () => 
 
 const VELDEN = {
   Project: [
-    { fieldname: "custom_address", label: "Address", fieldtype: "Link", options: "Address", insert_after: "customer" },
+    { fieldname: "xyz_adres", label: "Address", fieldtype: "Link", options: "Address", insert_after: "customer" },
   ],
 };
 const BASIS = "https://example.frappe.cloud";
 const projectMetaUrl = `${BASIS}/api/resource/DocType/Project`;
-const adresVeldUrl = `${BASIS}${CUSTOM_FIELD_RESOURCE}/${encodeURIComponent("Project-custom_address")}`;
+const adresVeldUrl = `${BASIS}${CUSTOM_FIELD_RESOURCE}/${encodeURIComponent("Project-xyz_adres")}`;
 /** Het doctype bestaat en heeft van zichzelf alleen het veld `customer`. */
 const projectMeta = () => ({ status: 200, body: { data: { name: "Project", fields: [{ fieldname: "customer" }] } } });
 
-test("ensureCustomFields: de standaardlijst is die van de app", async () => {
+test("ensureCustomFields: de standaardlijst komt uit de laag van XYZ", async () => {
   const mock = installFetchMock((url) => {
     if (isCustomFieldUrl(url)) return satisfiedCustomFieldHandler();
     return { status: 200, body: { data: { name: "existing", fields: [] } } };
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret" });
-    assert.equal(result.existing.length, 32);
-    assert.ok(result.existing.includes("Project.custom_address"));
-    assert.ok(result.existing.includes("Company.disabled"));
+    const verwacht = Object.values(readLaag("scherm_y")).flat().length;
+    assert.equal(result.existing.length, verwacht);
+    assert.ok(result.existing.includes("Project.xyz_adres"));
+    assert.ok(result.existing.includes("Company.xyz_inactief"));
+    assert.ok(result.existing.every((veld) => veld.split(".")[1].startsWith("xyz_")));
     assert.deepEqual(result.created, []);
   } finally {
     mock.restore();
@@ -1324,7 +1327,7 @@ test("ensureCustomFields: bestaand veld levert geen POST op", async () => {
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN });
-    assert.deepEqual(result, { created: [], existing: ["Project.custom_address"], skipped: [] });
+    assert.deepEqual(result, { created: [], existing: ["Project.xyz_adres"], skipped: [] });
     assert.equal(mock.calls.filter((c) => c.init?.method === "POST").length, 0);
   } finally {
     mock.restore();
@@ -1336,13 +1339,13 @@ test("ensureCustomFields: ontbrekend veld wordt aangemaakt met het doctype erbij
     if (url === projectMetaUrl) return projectMeta();
     if (url === adresVeldUrl && !init?.method) return { status: 404, body: { exc_type: "DoesNotExistError" } };
     if (url === `${BASIS}${CUSTOM_FIELD_RESOURCE}` && init?.method === "POST") {
-      return { status: 200, body: { data: { name: "Project-custom_address" } } };
+      return { status: 200, body: { data: { name: "Project-xyz_adres" } } };
     }
     throw new Error(`Onverwachte call: ${init?.method || "GET"} ${url}`);
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN });
-    assert.deepEqual(result, { created: ["Project.custom_address"], existing: [], skipped: [] });
+    assert.deepEqual(result, { created: ["Project.xyz_adres"], existing: [], skipped: [] });
     const post = mock.calls.find((c) => c.init?.method === "POST");
     assert.deepEqual(JSON.parse(post.init.body), { dt: "Project", ...VELDEN.Project[0] });
     assert.equal(post.init.headers.Authorization, "token key:secret");
@@ -1356,13 +1359,13 @@ test("ensureCustomFields: een veld dat het doctype zelf al heeft wordt niet aang
   // niets aan te maken, en een POST zou op de dubbele veldnaam stranden.
   const mock = installFetchMock((url, init) => {
     if (url === projectMetaUrl) {
-      return { status: 200, body: { data: { name: "Project", fields: [{ fieldname: "custom_address" }] } } };
+      return { status: 200, body: { data: { name: "Project", fields: [{ fieldname: "xyz_adres" }] } } };
     }
     throw new Error(`Onverwachte call: ${init?.method || "GET"} ${url}`);
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN });
-    assert.deepEqual(result, { created: [], existing: ["Project.custom_address"], skipped: [] });
+    assert.deepEqual(result, { created: [], existing: ["Project.xyz_adres"], skipped: [] });
     assert.equal(mock.calls.length, 1);
   } finally {
     mock.restore();
@@ -1376,7 +1379,7 @@ test("ensureCustomFields: een doctype dat niet bestaat wordt overgeslagen", asyn
   });
   try {
     const result = await ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN });
-    assert.deepEqual(result, { created: [], existing: [], skipped: ["Project.custom_address"] });
+    assert.deepEqual(result, { created: [], existing: [], skipped: ["Project.xyz_adres"] });
     assert.equal(mock.calls.length, 1);
   } finally {
     mock.restore();
@@ -1391,7 +1394,7 @@ test("ensureCustomFields: een onverwachte status gooit met de status erin", asyn
   try {
     await assert.rejects(
       () => ensureCustomFields({ baseUrl: BASIS, token: "key:secret", definitions: VELDEN }),
-      /Project\.custom_address.*500/
+      /Project\.xyz_adres.*500/
     );
   } finally {
     mock.restore();
@@ -1414,7 +1417,7 @@ test("provision: de veldenfase komt na de doctypes en vóór de rechten", async 
   });
   try {
     const result = await provision({ baseUrl: BASIS, token: "key:secret" });
-    assert.equal(result.customFields.existing.length, 32);
+    assert.equal(result.customFields.existing.length, Object.values(readLaag("scherm_y")).flat().length);
     assert.ok(order.indexOf("doctype") < order.indexOf("veld"));
     assert.ok(order.lastIndexOf("veld") < order.indexOf("perm"));
   } finally {

@@ -40,7 +40,7 @@
  *    en worden alleen automatisch gevuld wanneer er een `item_code` is; bij
  *    een vrije regel moet je ze zelf zetten, anders faalt de insert op een
  *    veld dat de gebruiker nooit heeft gezien. Vandaar `DEFAULT_UOM`.
- * 3. **Er is geen `custom_description`-veld op deze instance.** De
+ * 3. **Er is geen `xyz_omschrijving`-veld op deze instance.** De
  *    mailomschrijving hoort in `terms` (Text Editor) — dat veld bestaat wél
  *    en verschijnt op de afdruk. Frappe negeert onbekende sleutels stil, dus
  *    een fout veld levert geen melding op maar wél een lege offerte.

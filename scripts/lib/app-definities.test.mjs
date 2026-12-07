@@ -1,11 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { modelDir, readSetup, readAppDoctype, toCustomDoctype } from "./app-definities.mjs";
+import { modelDir, readLaag, readSetup, readAppDoctype, toCustomDoctype } from "./app-definities.mjs";
 
 test("readSetup leest de definitiebestanden van de app", () => {
-  const velden = readSetup("custom_fields.json");
-  assert.ok(Array.isArray(velden.Project));
-  assert.ok(velden.Project.some((veld) => veld.fieldname === "custom_address"));
   assert.ok(Array.isArray(readSetup("permissions.json")));
   assert.ok(Array.isArray(readSetup("master_records.json")));
 });
@@ -14,6 +11,15 @@ test("readAppDoctype leest een doctype uit het model van XYZ op mapnaam", { skip
   const doctype = readAppDoctype("instelling");
   assert.equal(doctype.name, "Instelling");
   assert.equal(doctype.module, "OpenAEC Bouw");
+});
+
+test("readLaag leest de velden van het scherm van Y uit de laag van XYZ", { skip: !modelDir() && "geen checkout van openaec-xyz" }, () => {
+  const velden = readLaag("scherm_y");
+  assert.ok(velden.Project.some((veld) => veld.fieldname === "xyz_adres"));
+  for (const rijen of Object.values(velden)) {
+    for (const veld of rijen) assert.ok(veld.fieldname.startsWith("xyz_"), veld.fieldname);
+  }
+  assert.throws(() => readLaag("bestaat_niet"), /bestaat_niet/);
 });
 
 test("modelDir volgt XYZ_MODEL en meldt een ontbrekende map", () => {
