@@ -47,8 +47,8 @@ def _medewerker_voor_mij(employee: str):
 
 
 def _rit_tarief(rit) -> float:
-	afstand = flt(rit.custom_distance)
-	kosten = flt(rit.custom_travel_cost)
+	afstand = flt(rit.xyz_afstand)
+	kosten = flt(rit.xyz_reiskosten)
 	return kosten / afstand if afstand > 0 and kosten > 0 else 0
 
 
@@ -62,12 +62,12 @@ def _maand_tarief(aanvraag) -> float:
 	tarief = 0
 	for rit in aanvraag.get("itinerary") or []:
 		tarief = _rit_tarief(rit) or tarief
-	if not tarief and aanvraag.custom_from_date:
+	if not tarief and aanvraag.xyz_van:
 		collegas = [
 			rij["name"]
 			for rij in frappe.get_all(
 				"Travel Request",
-				filters={"custom_from_date": aanvraag.custom_from_date, "docstatus": ["!=", 2]},
+				filters={"xyz_van": aanvraag.xyz_van, "docstatus": ["!=", 2]},
 				fields=["name"],
 				limit_page_length=0,
 			)
@@ -79,14 +79,14 @@ def _maand_tarief(aanvraag) -> float:
 				filters={
 					"parenttype": "Travel Request",
 					"parent": ["in", collegas],
-					"custom_distance": [">", 0],
-					"custom_travel_cost": [">", 0],
+					"xyz_afstand": [">", 0],
+					"xyz_reiskosten": [">", 0],
 				},
-				fields=["custom_distance", "custom_travel_cost"],
+				fields=["xyz_afstand", "xyz_reiskosten"],
 				order_by="creation desc",
 				limit_page_length=1,
 			):
-				tarief = flt(rit["custom_travel_cost"]) / flt(rit["custom_distance"])
+				tarief = flt(rit["xyz_reiskosten"]) / flt(rit["xyz_afstand"])
 	if not tarief:
 		tarief = flt(frappe.db.get_value("Instelling", TARIEF_INSTELLING, "setting_value")) or STANDAARD_TARIEF
 	return flt(tarief, 4)
@@ -97,10 +97,10 @@ def _herreken(aanvraag) -> dict:
 	totaal_afstand = 0
 	totaal_kosten = 0
 	for rit in aanvraag.get("itinerary") or []:
-		totaal_afstand += flt(rit.custom_distance)
-		totaal_kosten += flt(rit.custom_travel_cost)
+		totaal_afstand += flt(rit.xyz_afstand)
+		totaal_kosten += flt(rit.xyz_reiskosten)
 	totaal_kosten = flt(totaal_kosten, 2)
-	aanvraag.custom_total_distance = totaal_afstand
+	aanvraag.xyz_afstand_totaal = totaal_afstand
 
 	reiskosten = None
 	for regel in aanvraag.get("costings") or []:
@@ -148,8 +148,8 @@ def _boeken(employee, rit: dict, toch: int, proef: int) -> dict:
 		"Travel Request",
 		filters={
 			"employee": employee,
-			"custom_from_date": ["<=", datum],
-			"custom_to_date": [">=", datum],
+			"xyz_van": ["<=", datum],
+			"xyz_tot": [">=", datum],
 			"docstatus": ["!=", 2],
 		},
 		fields=["name", "docstatus"],
@@ -175,8 +175,8 @@ def _boeken(employee, rit: dict, toch: int, proef: int) -> dict:
 				"purpose_of_travel": REISDOEL,
 				"employee": employee,
 				"company": medewerker.company,
-				"custom_from_date": get_first_day(datum),
-				"custom_to_date": get_last_day(datum),
+				"xyz_van": get_first_day(datum),
+				"xyz_tot": get_last_day(datum),
 			}
 		)
 	else:
@@ -185,7 +185,7 @@ def _boeken(employee, rit: dict, toch: int, proef: int) -> dict:
 	# Dezelfde rit op dezelfde dag: melden, niet blokkeren.
 	if not toch:
 		for bestaand in doc.get("itinerary") or []:
-			if str(bestaand.departure_date or "")[:10] == datum and flt(bestaand.custom_distance) == rit["afstand"]:
+			if str(bestaand.departure_date or "")[:10] == datum and flt(bestaand.xyz_afstand) == rit["afstand"]:
 				return {"dubbel": True, "reisaanvraag": "" if nieuw else doc.name, "datum": datum}
 
 	tarief = _maand_tarief(doc)
@@ -196,10 +196,10 @@ def _boeken(employee, rit: dict, toch: int, proef: int) -> dict:
 			"travel_from": rit["van"],
 			"travel_to": rit["naar"],
 			"departure_date": datum + " 08:00:00",
-			"custom_distance": rit["afstand"],
-			"custom_journey_type": "Return" if rit["retour"] else "One way",
-			"custom_travel_type": "Business",
-			"custom_travel_cost": bedrag,
+			"xyz_afstand": rit["afstand"],
+			"xyz_soort_rit": "Return" if rit["retour"] else "One way",
+			"xyz_soort_reis": "Business",
+			"xyz_reiskosten": bedrag,
 		},
 	)
 	totalen = _herreken(doc)
@@ -246,9 +246,9 @@ def _wijzigen_of_verwijderen(actie: str, rij_naam: str, proef: int, ritgegevens)
 		# Een rit naar een andere maand verplaatsen kan niet: die hoort in een
 		# andere reisaanvraag.
 		buiten = _("Die datum valt buiten deze reisaanvraag. Verwijder de rit en boek hem opnieuw.")
-		if doc.custom_from_date and rit["datum"] < str(doc.custom_from_date):
+		if doc.xyz_van and rit["datum"] < str(doc.xyz_van):
 			frappe.throw(buiten)
-		if doc.custom_to_date and rit["datum"] > str(doc.custom_to_date):
+		if doc.xyz_tot and rit["datum"] > str(doc.xyz_tot):
 			frappe.throw(buiten)
 		for bestaand in doc.get("itinerary") or []:
 			if bestaand.name == rij_naam:
@@ -258,11 +258,11 @@ def _wijzigen_of_verwijderen(actie: str, rij_naam: str, proef: int, ritgegevens)
 				bestaand.travel_from = rit["van"]
 				bestaand.travel_to = rit["naar"]
 				bestaand.departure_date = rit["datum"] + " " + tijd
-				bestaand.custom_distance = rit["afstand"]
-				bestaand.custom_journey_type = "Return" if rit["retour"] else "One way"
-				bestaand.custom_travel_cost = flt(rit["afstand"] * tarief, 2)
+				bestaand.xyz_afstand = rit["afstand"]
+				bestaand.xyz_soort_rit = "Return" if rit["retour"] else "One way"
+				bestaand.xyz_reiskosten = flt(rit["afstand"] * tarief, 2)
 				uit["tarief"] = tarief
-				uit["bedrag"] = bestaand.custom_travel_cost
+				uit["bedrag"] = bestaand.xyz_reiskosten
 	uit.update(_herreken(doc))
 	if not proef:
 		doc.save(ignore_permissions=True)

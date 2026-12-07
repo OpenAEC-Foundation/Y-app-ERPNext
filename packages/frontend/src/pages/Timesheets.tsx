@@ -319,7 +319,7 @@ function BoekingenView({ viewMode }: { viewMode: ViewMode }) {
         const docs = await Promise.all(
           batch.map((ts) =>
             fetchDocument<{
-              time_logs: (TSDetail & { custom_subject?: string })[];
+              time_logs: (TSDetail & { xyz_onderwerp?: string })[];
             }>("Timesheet", ts.name).catch(() => ({ time_logs: [] }))
           )
         );
@@ -338,7 +338,7 @@ function BoekingenView({ viewMode }: { viewMode: ViewMode }) {
               hours: log.hours,
               project: log.project,
               task: log.task,
-              task_name: log.custom_subject || log.task_name,
+              task_name: log.xyz_onderwerp || log.task_name,
               description: log.description,
               from_time: log.from_time,
               // ERPNext's Timesheet Detail field is `is_billable` (0/1); some
@@ -1586,10 +1586,10 @@ function TimesheetGoedkeuren() {
     if (!force && tsDetails.has(tsName)) return;
     setDetailsLoading(tsName);
     try {
-      const doc = await fetchDocument<{ time_logs: (TSDetail & { custom_subject?: string; is_billable?: number })[] }>("Timesheet", tsName);
+      const doc = await fetchDocument<{ time_logs: (TSDetail & { xyz_onderwerp?: string; is_billable?: number })[] }>("Timesheet", tsName);
       const details = (doc.time_logs || []).map(log => ({
         ...log,
-        task_name: log.custom_subject || log.task_name,
+        task_name: log.xyz_onderwerp || log.task_name,
         // Normalize ERPNext's `is_billable` to the internal `billable` field
         // the UI binds to — otherwise the checkbox always renders unchecked.
         billable: (log as any).is_billable ?? log.billable,

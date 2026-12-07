@@ -102,10 +102,10 @@ interface SalesOrderDoc {
 }
 
 interface FullProjectDoc {
-  custom_customer_reference?: string;
+  xyz_klantreferentie?: string;
   sales_order?: string;
-  custom_address?: string;
-  custom_project_manager?: string;
+  xyz_adres?: string;
+  xyz_projectleider?: string;
   estimated_costing?: number;
   total_sales_amount?: number;
   total_billed_amount?: number;
@@ -366,7 +366,7 @@ export function ProjectDetail({
         project: project.name,
         company: project.company,
         priority: newTaskPriority,
-        custom_billing_type: newTaskBillingType || undefined,
+        xyz_facturering: newTaskBillingType || undefined,
         exp_end_date: newTaskDeadline || undefined,
         status: "Open",
       });
@@ -415,7 +415,7 @@ export function ProjectDetail({
       // Step 2: parallel fetch customer, SO, address, counts
       const customerName = project.customer;
       const salesOrder = project.sales_order || proj?.sales_order;
-      const addressName = project.custom_address || proj?.custom_address;
+      const addressName = project.xyz_adres || proj?.xyz_adres;
 
       const promises = await Promise.allSettled([
         // Customer
@@ -469,18 +469,18 @@ export function ProjectDetail({
     }
     loadDetails();
     return () => { cancelled = true; };
-  }, [project.name, project.customer, project.custom_address, project.sales_order]);
+  }, [project.name, project.customer, project.xyz_adres, project.sales_order]);
 
   // Resolve project manager name from employee list
   const projectManagerName = useMemo(() => {
-    const pmId = project.custom_project_manager || fullProject?.custom_project_manager;
+    const pmId = project.xyz_projectleider || fullProject?.xyz_projectleider;
     if (!pmId) return null;
     const emp = employees.find((e) => e.name === pmId);
     return emp?.employee_name || pmId;
-  }, [project.custom_project_manager, fullProject, employees]);
+  }, [project.xyz_projectleider, fullProject, employees]);
 
   // Customer reference
-  const customerRef = project.custom_customer_reference || fullProject?.custom_customer_reference;
+  const customerRef = project.xyz_klantreferentie || fullProject?.xyz_klantreferentie;
 
   // Sort hours descending
   const sortedHours = useMemo(() => {
@@ -1326,7 +1326,7 @@ function ProjectFormSidebar({
     });
     return () => { cancelled = true; };
   }, [isCreate, company, companies]);
-  const [projectManager, setProjectManager] = useState(project?.custom_project_manager || defaultPM);
+  const [projectManager, setProjectManager] = useState(project?.xyz_projectleider || defaultPM);
   const [projectType, setProjectType] = useState("External");
   const [status, setStatus] = useState(project?.status || "Open");
   const [salesOrder, setSalesOrder] = useState(project?.sales_order || "");
@@ -1342,7 +1342,7 @@ function ProjectFormSidebar({
 
   // Task list (pre-loaded from template when customer has a mapped template)
   // templateTaskId = de gelinkte Task-template (Project Template Task.task), zodat
-  // we bij aanmaken description + custom_billing_type van die template overnemen.
+  // we bij aanmaken description + xyz_facturering van die template overnemen.
   // Handmatig toegevoegde taken hebben geen templateTaskId.
   const [taskList, setTaskList] = useState<Array<{ subject: string; templateTaskId?: string }>>([]);
   const [newTaskSubject, setNewTaskSubject] = useState("");
@@ -1356,7 +1356,7 @@ function ProjectFormSidebar({
   const [addressPincode, setAddressPincode] = useState("");
   const [addressCountry, setAddressCountry] = useState("Netherlands");
   const [addressCoords, setAddressCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [existingAddressName, setExistingAddressName] = useState(project?.custom_address || "");
+  const [existingAddressName, setExistingAddressName] = useState(project?.xyz_adres || "");
   const [addressSaving, setAddressSaving] = useState(false);
   const [addressSearching, setAddressSearching] = useState(false);
 
@@ -1397,21 +1397,21 @@ function ProjectFormSidebar({
 
   // Load address data in edit mode
   useEffect(() => {
-    if (!isCreate && project?.custom_address) {
-      fetchDocument<AddressDoc>("Address", project.custom_address)
+    if (!isCreate && project?.xyz_adres) {
+      fetchDocument<AddressDoc>("Address", project.xyz_adres)
         .then((addr) => {
           setAddressLine1(addr.address_line1 || "");
           setAddressCity(addr.city || "");
           setAddressPincode(addr.pincode || "");
           setAddressCountry(addr.country || "Netherlands");
-          setExistingAddressName(project.custom_address!);
+          setExistingAddressName(project.xyz_adres!);
           // Geocode for map preview
           const query = [addr.address_line1, addr.city, addr.pincode, addr.country].filter(Boolean).join(", ");
           if (query) geocodeAddress(query).then((c) => { if (c) setAddressCoords(c); });
         })
         .catch(() => {});
     }
-  }, [isCreate, project?.custom_address]);
+  }, [isCreate, project?.xyz_adres]);
 
   // Load sales orders when customer changes
   useEffect(() => {
@@ -1448,7 +1448,7 @@ function ProjectFormSidebar({
               .map((r) => ({
                 subject: (r.subject ?? r.task_name ?? r.title ?? r.name ?? "") as string,
                 // "task" = Link naar de Task-template; gebruikt om bij aanmaken
-                // description + custom_billing_type over te nemen.
+                // description + xyz_facturering over te nemen.
                 templateTaskId: (r.task as string) || undefined,
               }))
               .filter((t) => t.subject);
@@ -1511,7 +1511,7 @@ function ProjectFormSidebar({
           links: [{ link_doctype: "Project", link_name: projectDocName }],
         });
         setExistingAddressName(addrDoc.name);
-        await updateDocument("Project", projectDocName, { custom_address: addrDoc.name });
+        await updateDocument("Project", projectDocName, { xyz_adres: addrDoc.name });
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : t("common.unknown_error"));
@@ -1539,8 +1539,8 @@ function ProjectFormSidebar({
         company,
         status,
         project_type: projectType,
-        custom_project_manager: projectManager || undefined,
-        custom_project_manager_company: pmEmployee?.company || company,
+        xyz_projectleider: projectManager || undefined,
+        xyz_projectleider_bedrijf: pmEmployee?.company || company,
       };
       if (salesOrder) payload.sales_order = salesOrder;
 
@@ -1555,11 +1555,11 @@ function ProjectFormSidebar({
           const extra: Record<string, unknown> = {};
           if (task.templateTaskId) {
             try {
-              const tmplTask = await fetchDocument<{ description?: string; custom_billing_type?: string }>(
+              const tmplTask = await fetchDocument<{ description?: string; xyz_facturering?: string }>(
                 "Task", task.templateTaskId,
               );
               if (tmplTask.description) extra.description = tmplTask.description;
-              if (tmplTask.custom_billing_type) extra.custom_billing_type = tmplTask.custom_billing_type;
+              if (tmplTask.xyz_facturering) extra.xyz_facturering = tmplTask.xyz_facturering;
             } catch { /* template-taak onleesbaar → maak kale taak */ }
           }
           return createDocument("Task", {
@@ -1609,8 +1609,8 @@ function ProjectFormSidebar({
         company,
         status,
         project_type: projectType,
-        custom_project_manager: projectManager || undefined,
-        custom_project_manager_company: pmEmployee?.company || company,
+        xyz_projectleider: projectManager || undefined,
+        xyz_projectleider_bedrijf: pmEmployee?.company || company,
         sales_order: salesOrder || undefined,
       });
       onSave();
@@ -1995,7 +1995,7 @@ function ProjectMap({ projects }: { projects: ProjectRecord[] }) {
 
   const geocodeProjects = useCallback(async (projs: ProjectRecord[]) => {
     const toProcess = projs.filter(
-      (p) => p.custom_address && !processedRef.current.has(p.name)
+      (p) => p.xyz_adres && !processedRef.current.has(p.name)
     );
     if (toProcess.length === 0) return;
 
@@ -2004,7 +2004,7 @@ function ProjectMap({ projects }: { projects: ProjectRecord[] }) {
 
     // Fetch all Address documents in parallel (cached after first load)
     const addressResults = await Promise.allSettled(
-      toProcess.map(p => fetchDocument<AddressDoc>("Address", p.custom_address!))
+      toProcess.map(p => fetchDocument<AddressDoc>("Address", p.xyz_adres!))
     );
 
     // Geocode — cached results are instant, uncached get rate-limited
@@ -2042,7 +2042,7 @@ function ProjectMap({ projects }: { projects: ProjectRecord[] }) {
     [markers, projectNames]
   );
 
-  const projectsWithAddress = projects.filter((p) => p.custom_address);
+  const projectsWithAddress = projects.filter((p) => p.xyz_adres);
 
   return (
     <div className="mb-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">

@@ -4,37 +4,23 @@ from frappe.tests import IntegrationTestCase
 class TestInrichting(IntegrationTestCase):
 	"""Wat de app naast de eigen doctypes op een site inricht."""
 
-	def test_eigen_velden_bestaan(self):
+	def test_velden_van_het_scherm_staan_in_de_laag_van_xyz(self):
+		"""Y zet zelf geen velden meer; ze komen uit XYZ, met het voorvoegsel `xyz_`."""
+		from openaec_bouw import scherm_y
+
 		from y_next.setup import install
 
-		aantal = 0
-		for doctype, velden in install.load("custom_fields.json").items():
+		self.assertFalse(hasattr(install, "sync_custom_fields"))
+		for doctype, velden in scherm_y.VELDEN.items():
 			if not frappe.db.exists("DocType", doctype):
 				continue
 			meta = frappe.get_meta(doctype)
 			for veld in velden:
 				with self.subTest(veld=f"{doctype}.{veld['fieldname']}"):
-					gevonden = meta.get_field(veld["fieldname"])
-					self.assertIsNotNone(gevonden)
-					self.assertEqual(gevonden.fieldtype, veld["fieldtype"])
-					# Het is een veld van de app en geen veld dat ERPNext zelf al had.
-					self.assertTrue(
-						frappe.db.exists("Custom Field", {"dt": doctype, "fieldname": veld["fieldname"]})
-					)
-					aantal += 1
-		# 25 velden op doctypes van Frappe en ERPNext zelf; 7 erbij op een site met HRMS.
-		self.assertEqual(aantal, 32 if frappe.db.exists("DocType", "Travel Request") else 25)
-
-	def test_velden_staan_achter_een_bestaand_veld(self):
-		from y_next.setup import install
-
-		for doctype, velden in install.load("custom_fields.json").items():
-			if not frappe.db.exists("DocType", doctype):
-				continue
-			meta = frappe.get_meta(doctype)
-			for veld in velden:
-				with self.subTest(veld=f"{doctype}.{veld['fieldname']}"):
+					self.assertTrue(veld["fieldname"].startswith("xyz_"))
+					self.assertIsNotNone(meta.get_field(veld["fieldname"]))
 					self.assertTrue(meta.has_field(veld["insert_after"]))
+		self.assertFalse(frappe.db.exists("Custom Field", {"fieldname": ("like", "custom\\_y\\_%")}))
 
 	def test_rechten_op_bestaande_doctypes(self):
 		from y_next.setup import install
@@ -96,9 +82,6 @@ class TestInrichting(IntegrationTestCase):
 	def test_onbekend_doctype_of_onbekende_rol_wordt_overgeslagen(self):
 		from y_next.setup import install
 
-		install.sync_custom_fields(
-			{"Bestaat Niet": [{"fieldname": "custom_x", "label": "X", "fieldtype": "Data", "insert_after": "y"}]}
-		)
 		install.sync_permissions(
 			[
 				{"doctype": "Bestaat Niet", "role": "Employee", "permlevel": 0, "ptype": "read", "value": 1},

@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 
 interface Quotation {
   name: string;
-  custom_description?: string;
+  xyz_omschrijving?: string;
   party_name: string;
   net_total: number;
   transaction_date: string;
@@ -72,13 +72,13 @@ export default function Quotations() {
 
       let list: Quotation[];
       try {
-        // Try with custom_description first (exists on some instances)
+        // Try with xyz_omschrijving first (exists on some instances)
         list = await fetchList<Quotation>("Quotation", {
           ...fetchParams,
-          fields: [...standardFields, "custom_description"],
+          fields: [...standardFields, "xyz_omschrijving"],
         });
       } catch {
-        // If custom_description doesn't exist (e.g. ERPNext v16), fetch without it
+        // If xyz_omschrijving doesn't exist (e.g. ERPNext v16), fetch without it
         list = await fetchList<Quotation>("Quotation", {
           ...fetchParams,
           fields: standardFields,
@@ -100,7 +100,7 @@ export default function Quotations() {
     return quotations.filter(
       (o) =>
         o.name.toLowerCase().includes(q) ||
-        o.custom_description?.toLowerCase().includes(q) ||
+        o.xyz_omschrijving?.toLowerCase().includes(q) ||
         o.party_name?.toLowerCase().includes(q)
     );
   }, [quotations, search]);
@@ -232,7 +232,7 @@ export default function Quotations() {
             <tr className="bg-slate-50 border-b border-slate-200">
               {([
                 ["name", "text-left", t("quotations.col_quotation_nr")],
-                ["custom_description", "text-left", t("quotations.col_project_name")],
+                ["xyz_omschrijving", "text-left", t("quotations.col_project_name")],
                 ["party_name", "text-left", t("sales_invoices.customer")],
                 ["transaction_date", "text-left", t("common.date")],
                 ["valid_till", "text-left", t("quotations.valid_until")],
@@ -260,7 +260,7 @@ export default function Quotations() {
               <tr key={q.name} onClick={() => { setSelectedName(q.name); setDetailLoading(true); fetchDocument("Quotation", q.name).then(setDetailDoc).catch(() => setDetailDoc(null)).finally(() => setDetailLoading(false)); }}
                 className={`border-b border-slate-100 hover:bg-slate-50 cursor-pointer ${selectedName === q.name ? "bg-y-teal/5" : ""}`}>
                 <td className="px-4 py-3 text-sm font-medium text-y-teal">{q.name}</td>
-                <td className="px-4 py-3 text-sm text-slate-700">{q.custom_description || "-"}</td>
+                <td className="px-4 py-3 text-sm text-slate-700">{q.xyz_omschrijving || "-"}</td>
                 <td className="px-4 py-3 text-sm text-slate-700">{q.party_name}</td>
                 <td className="px-4 py-3 text-sm text-slate-500">{q.transaction_date}</td>
                 <td className="px-4 py-3 text-sm text-slate-500">{q.valid_till || "-"}</td>
@@ -311,12 +311,12 @@ function QuotationDetail({ doc, onClose, onUpdated }: {
   const [editStatus, setEditStatus] = useState(String(doc.status || "Draft"));
   const [editProject, setEditProject] = useState(String(doc.project || ""));
   const [editValidTill, setEditValidTill] = useState(String(doc.valid_till || ""));
-  const [editDescription, setEditDescription] = useState(String(doc.custom_description || ""));
+  const [editDescription, setEditDescription] = useState(String(doc.xyz_omschrijving || ""));
 
   const dirty = editStatus !== String(doc.status || "Draft")
     || editProject !== String(doc.project || "")
     || editValidTill !== String(doc.valid_till || "")
-    || editDescription !== String(doc.custom_description || "");
+    || editDescription !== String(doc.xyz_omschrijving || "");
 
   async function handleSave() {
     setSaving(true);
@@ -325,7 +325,7 @@ function QuotationDetail({ doc, onClose, onUpdated }: {
       if (editStatus !== String(doc.status)) updates.status = editStatus;
       if (editProject !== String(doc.project || "")) updates.project = editProject || null;
       if (editValidTill !== String(doc.valid_till || "")) updates.valid_till = editValidTill || null;
-      if (editDescription !== String(doc.custom_description || "")) updates.custom_description = editDescription || null;
+      if (editDescription !== String(doc.xyz_omschrijving || "")) updates.xyz_omschrijving = editDescription || null;
       if (Object.keys(updates).length > 0) {
         await updateDocument("Quotation", String(doc.name), updates);
         toast.success(t("common.saved"));

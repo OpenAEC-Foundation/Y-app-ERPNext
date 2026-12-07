@@ -6,7 +6,7 @@ import {
   FileSpreadsheet, Wallet, CalendarCheck, Settings, BarChart3,
   ListTodo, Lightbulb, Armchair, Boxes, LayoutDashboard, UserCheck, Cloud, ListTree,
   Calendar, CalendarRange, ChevronDown, ChevronRight, Landmark, BookMarked, Shield, MessageSquare, ClipboardList, Contact,
-  Target, Banknote, PenLine, X, PanelLeftClose, PanelLeftOpen, Puzzle, NotebookPen,
+  Target, Banknote, PenLine, X, PanelLeftClose, PanelLeftOpen, Puzzle, NotebookPen, ShieldCheck,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getActiveCompany } from "../lib/instances";
@@ -37,7 +37,7 @@ export type Page =
   | "wiki" | "passwords" | "messenger" | "erpnext-overview" | "contacts"
   | "meeting-notes" | "notities" | "leads" | "liquidity-planning" | "letters"
   | "release-notes" | "office" | "brainstorm" | "werkplekken" | "ecosysteem"
-  | "to-invoice";
+  | "to-invoice" | "borging";
 
 export type ViewMode = "employer" | "employee";
 
@@ -60,8 +60,8 @@ interface SidebarProps {
 const ROLE_PAGE_MAP: Record<string, Set<Page>> = {
   "HR User": new Set(["employees", "leave", "expenses", "loonaangifte", "management-dashboard"]),
   "HR Manager": new Set(["employees", "leave", "expenses", "loonaangifte", "management-dashboard"]),
-  "Projects User": new Set(["projects", "tasks", "subtasks", "planning", "roadmap", "timesheets"]),
-  "Projects Manager": new Set(["projects", "tasks", "subtasks", "planning", "roadmap", "timesheets"]),
+  "Projects User": new Set(["projects", "tasks", "subtasks", "planning", "roadmap", "timesheets", "borging"]),
+  "Projects Manager": new Set(["projects", "tasks", "subtasks", "planning", "roadmap", "timesheets", "borging"]),
   "Accounts User": new Set(["sales", "purchase", "quotations", "salesorders", "deliverynotes", "financieel-dashboard", "revenue", "outstanding", "cost-insight", "jaarrekening", "btw", "profitability", "ledgers", "bank-transactions", "booking-program", "liquidity-planning", "to-invoice", "management-dashboard"]),
   "Accounts Manager": new Set(["sales", "purchase", "quotations", "salesorders", "deliverynotes", "financieel-dashboard", "revenue", "outstanding", "cost-insight", "jaarrekening", "btw", "profitability", "ledgers", "bank-transactions", "booking-program", "liquidity-planning", "to-invoice", "management-dashboard"]),
   "Sales User": new Set(["sales", "quotations", "salesorders", "deliverynotes", "leads"]),
@@ -161,6 +161,7 @@ function getSections(): NavSection[] {
         { id: "leads", labelKey: "nav.leads", icon: Target, visibility: "employer" },
         { id: "notities", labelKey: "nav.notes", icon: NotebookPen },
         { id: "meeting-notes", labelKey: "nav.meeting_notes", icon: FileText, visibility: "employer" },
+        { id: "borging", labelKey: "nav.borging", icon: ShieldCheck },
         { id: "deliverynotes", labelKey: "nav.deliverynotes", icon: Truck, visibility: "employer" },
       ],
     },

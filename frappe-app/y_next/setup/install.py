@@ -1,8 +1,7 @@
 """Wat de app op een site inricht naast de eigen doctypes.
 
-Drie soorten definities, elk in een JSON-bestand in deze map:
+Twee soorten definities, elk in een JSON-bestand in deze map:
 
-- `custom_fields.json`   velden die de app aan standaarddoctypes toevoegt;
 - `permissions.json`     rechten op bestaande doctypes die Y-next nodig heeft
                          maar die Frappe standaard niet geeft;
 - `master_records.json`  stamgegevens die Y-next verwacht.
@@ -10,8 +9,13 @@ Drie soorten definities, elk in een JSON-bestand in deze map:
 Daarnaast zet `sync_postbusrechten` de User Permissions per toegewezen postbus
 neer (zie `y_next.api.postbussen.postbusrechten_bijwerken`).
 
-Het provisioneringsscript van de publicatieroute leest dezelfde bestanden.
-Zo is er één plek waar staat wat een site nodig heeft.
+De velden die het scherm op standaarddoctypes nodig heeft, staan niet hier
+maar in de laag van XYZ (`openaec_bouw.scherm_y.VELDEN`, met het voorvoegsel
+`xyz_`); XYZ zet ze bij elke migratie.
+
+Het provisioneringsscript van de publicatieroute leest dezelfde bestanden, en
+de velden uit `data/laag.json` van XYZ. Zo is er één plek waar staat wat een
+site nodig heeft.
 
 Alles hier is idempotent en draait bij de installatie en na elke migratie.
 Een definitie voor een doctype of rol die op de site niet bestaat, wordt
@@ -24,7 +28,6 @@ import json
 import os
 
 import frappe
-from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
 
 
@@ -43,20 +46,10 @@ def after_migrate():
 
 
 def sync_all():
-	sync_custom_fields()
 	sync_permissions()
 	sync_master_records()
 	sync_postbusrechten()
 	sync_concepten()
-
-
-def sync_custom_fields(definities: dict | None = None):
-	definities = load("custom_fields.json") if definities is None else definities
-	aanwezig = {
-		doctype: velden for doctype, velden in definities.items() if frappe.db.exists("DocType", doctype)
-	}
-	if aanwezig:
-		create_custom_fields(aanwezig, update=True)
 
 
 def sync_permissions(regels: list | None = None):

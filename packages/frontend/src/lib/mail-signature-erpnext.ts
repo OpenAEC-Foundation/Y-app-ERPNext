@@ -45,24 +45,24 @@ export interface Huisstijl {
   ingevuld: boolean;
 }
 
-/** De velden van Company waar de huisstijl uit komt. */
+/**
+ * Het bedrijf met zijn huisstijl: naam, logo en website van Company, en de
+ * huisstijl van de handtekening uit Bedrijfsinstellingen (XYZ).
+ */
 export interface ErpCompany {
   name: string;
   company_name?: string | null;
   company_logo?: string | null;
   website?: string | null;
-  custom_trade_name?: string | null;
-  custom_brand_color_dark?: string | null;
-  custom_brand_color_accent?: string | null;
-  custom_linkedin_url?: string | null;
-  custom_signature_greeting?: string | null;
+  handelsnaam?: string | null;
+  huisstijl_tekstkleur?: string | null;
+  huisstijl_kleur?: string | null;
+  linkedin?: string | null;
+  groet?: string | null;
 }
 
-const COMPANY_VELDEN = [
-  "name", "company_name", "company_logo", "website",
-  "custom_trade_name", "custom_brand_color_dark", "custom_brand_color_accent",
-  "custom_linkedin_url", "custom_signature_greeting",
-];
+const COMPANY_VELDEN = ["name", "company_name", "company_logo", "website"];
+const INSTELLING_VELDEN = ["handelsnaam", "huisstijl_tekstkleur", "huisstijl_kleur", "linkedin", "groet"] as const;
 
 interface ErpUser {
   name: string;
@@ -138,11 +138,11 @@ export function logoAdres(waarde: unknown): string {
 
 /** De huisstijl van een bedrijf. Zonder bedrijf, of zonder ingevulde velden, een neutrale. */
 export function huisstijlUitBedrijf(bedrijf: ErpCompany | null): Huisstijl {
-  const handelsnaam = s(bedrijf?.custom_trade_name);
-  const donker = kleurcode(bedrijf?.custom_brand_color_dark);
-  const accent = kleurcode(bedrijf?.custom_brand_color_accent);
+  const handelsnaam = s(bedrijf?.handelsnaam);
+  const donker = kleurcode(bedrijf?.huisstijl_tekstkleur);
+  const accent = kleurcode(bedrijf?.huisstijl_kleur);
   const logo = logoAdres(bedrijf?.company_logo);
-  const linkedin = webadres(bedrijf?.custom_linkedin_url);
+  const linkedin = webadres(bedrijf?.linkedin);
   return {
     company: s(bedrijf?.name),
     handelsnaam: handelsnaam || s(bedrijf?.company_name) || s(bedrijf?.name),
@@ -151,7 +151,7 @@ export function huisstijlUitBedrijf(bedrijf: ErpCompany | null): Huisstijl {
     logo,
     website: webadres(bedrijf?.website),
     linkedin,
-    groet: s(bedrijf?.custom_signature_greeting) || STANDAARD_GROET,
+    groet: s(bedrijf?.groet) || STANDAARD_GROET,
     ingevuld: Boolean(handelsnaam || donker || accent || logo || linkedin),
   };
 }
@@ -489,7 +489,7 @@ async function bronRechtstreeks(emailAccount: string | undefined, bedrijfVanKaar
         filters: [["is_your_company_address", "=", 1]],
         limit_page_length: 20,
       });
-      const titels = [bedrijfsnaam, s(bedrijf.custom_trade_name), s(bedrijf.company_name)].filter(Boolean);
+      const titels = [bedrijfsnaam, s(bedrijf.handelsnaam), s(bedrijf.company_name)].filter(Boolean);
       adres = rijen.find((r) => titels.includes(s(r.address_title))) ?? null;
     } catch { /* zonder adres blijft de rest van de ondertekening staan */ }
   }
@@ -513,25 +513,32 @@ async function eigenOndertekening(adres: string): Promise<string> {
 /** De handmatig ingestelde handtekening van een Email Account, en het bedrijf waar de postbus bij hoort. */
 async function leesPostbus(emailAccount: string): Promise<{ signature: string; company: string }> {
   try {
-    // `custom_company` is een veld dat de app aan Email Account toevoegt;
-    // ERPNext kent zelf geen bedrijf per postbus.
-    const doc = await fetchDocument<{ signature?: string; custom_company?: string }>("Email Account", emailAccount);
-    return { signature: s(doc?.signature), company: s(doc?.custom_company) };
+    // ERPNext zet zelf een bedrijf op Email Account (`company`).
+    const doc = await fetchDocument<{ signature?: string; company?: string }>("Email Account", emailAccount);
+    return { signature: s(doc?.signature), company: s(doc?.company) };
   } catch {
     return { signature: "", company: "" };
   }
 }
 
-/** Het bedrijf met de velden waar de huisstijl uit komt. Lukt het lezen niet, dan alleen de naam. */
+/**
+ * Het bedrijf met de velden waar de huisstijl uit komt: Company en zijn
+ * Bedrijfsinstellingen (één per bedrijf, met de naam van het bedrijf). Lukt
+ * het lezen niet, dan alleen wat er wel is.
+ */
 async function leesBedrijf(naam: string): Promise<ErpCompany> {
+  let bedrijf: ErpCompany = { name: naam };
   try {
     const rijen = await fetchList<ErpCompany>("Company", {
       fields: COMPANY_VELDEN,
       filters: [["name", "=", naam]],
       limit_page_length: 1,
     });
-    return rijen[0] ?? { name: naam };
-  } catch {
-    return { name: naam };
-  }
+    bedrijf = rijen[0] ?? bedrijf;
+  } catch { /* alleen de naam */ }
+  try {
+    const instellingen = await fetchDocument<Partial<ErpCompany>>("Bedrijfsinstellingen", naam);
+    for (const veld of INSTELLING_VELDEN) bedrijf[veld] = instellingen?.[veld] ?? null;
+  } catch { /* zonder huisstijl: de neutrale */ }
+  return bedrijf;
 }

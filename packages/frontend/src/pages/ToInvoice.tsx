@@ -52,7 +52,7 @@ interface TimeLog {
   from_time: string;
   to_time: string;
   description?: string;
-  custom_is_billed?: number;
+  xyz_gefactureerd?: number;
 }
 
 /** Flat row = one time_log entry enriched with timesheet + project info */
@@ -275,7 +275,7 @@ export default function ToInvoice({ company, fromDate, toDate, onFromChange, onT
 
   // Build lookup maps (refs to avoid re-triggering loadData)
   const projectMap = useMemo(() => {
-    const m = new Map<string, { name: string; project_name: string; company: string; customer?: string; customer_name?: string; custom_project_manager_company?: string; sales_order?: string }>();
+    const m = new Map<string, { name: string; project_name: string; company: string; customer?: string; customer_name?: string; xyz_projectleider_bedrijf?: string; sales_order?: string }>();
     for (const p of projects) m.set(p.name, p);
     return m;
   }, [projects]);
@@ -336,14 +336,14 @@ export default function ToInvoice({ company, fromDate, toDate, onFromChange, onT
       }
 
       // 3. Fetch task subjects for lookup
-      const taskList = await fetchAll<{ name: string; subject: string; custom_billing_type?: string }>(
-        "Task", ["name", "subject", "custom_billing_type"], [],
+      const taskList = await fetchAll<{ name: string; subject: string; xyz_facturering?: string }>(
+        "Task", ["name", "subject", "xyz_facturering"], [],
       );
       const taskSubjectMap = new Map<string, string>();
       const taskBillingMap = new Map<string, string>();
       for (const t of taskList) {
         taskSubjectMap.set(t.name, t.subject);
-        if (t.custom_billing_type) taskBillingMap.set(t.name, t.custom_billing_type);
+        if (t.xyz_facturering) taskBillingMap.set(t.name, t.xyz_facturering);
       }
 
       // 4. Fetch time_logs for submitted timesheets → flat rows
@@ -384,7 +384,7 @@ export default function ToInvoice({ company, fromDate, toDate, onFromChange, onT
               billingHours: log.billing_hours || 0,
               isBillable: !!log.is_billable,
               isBilled: !!log.sales_invoice,
-              customIsBilled: !!log.custom_is_billed,
+              customIsBilled: !!log.xyz_gefactureerd,
               salesInvoice: log.sales_invoice || "",
               activityType: log.activity_type || "",
               task: log.task || "",
@@ -399,7 +399,7 @@ export default function ToInvoice({ company, fromDate, toDate, onFromChange, onT
               project: proj,
               projectName: pRec?.project_name ?? proj,
               projectCompany: pRec?.company ?? "",
-              pmCompany: pRec?.custom_project_manager_company ?? "",
+              pmCompany: pRec?.xyz_projectleider_bedrijf ?? "",
               customer: pRec?.customer_name || pRec?.customer || "",
             });
           }
@@ -477,14 +477,14 @@ export default function ToInvoice({ company, fromDate, toDate, onFromChange, onT
         }
       } catch { /* SI fetch failure is non-critical */ }
 
-      // PM company validation: projects without custom_project_manager_company
+      // PM company validation: projects without xyz_projectleider_bedrijf
       const projectsInRows = new Set(rows.filter(r => r.project).map(r => r.project));
       const noPmCompanyProjects: string[] = [];
       for (const projId of projectsInRows) {
         const pRec = projectMapRef.current.get(projId);
         if (!pRec) continue;
         if (company && pRec.company !== company) continue;
-        if (!pRec.custom_project_manager_company) {
+        if (!pRec.xyz_projectleider_bedrijf) {
           noPmCompanyProjects.push(`${projId} — ${pRec.project_name}`);
         }
       }
@@ -1004,11 +1004,11 @@ export default function ToInvoice({ company, fromDate, toDate, onFromChange, onT
           ...(namingWarning ? { error: namingWarning } : {}),
         });
 
-        // ── Post-creation: set custom_is_billed on processed time_logs ──
+        // ── Post-creation: set xyz_gefactureerd on processed time_logs ──
         if (!SKIP_BILLED_CHECK) {
           for (const r of projRows) {
             try {
-              await updateDocument("Timesheet Detail", r.key, { custom_is_billed: 1 });
+              await updateDocument("Timesheet Detail", r.key, { xyz_gefactureerd: 1 });
             } catch { /* non-critical: SI is created, billed flag is secondary */ }
           }
         }
@@ -1563,7 +1563,7 @@ export default function ToInvoice({ company, fromDate, toDate, onFromChange, onT
         <div>
           <p>
             Voor elke geselecteerde time_log haalt Y-app de bijbehorende
-            <code className="text-xs"> Task.custom_billing_type</code> op.
+            <code className="text-xs"> Task.xyz_facturering</code> op.
             Dat is dé schakelaar tussen twee routes: <strong>Timesheet
             based</strong> (uurtarief per regel) of <strong>Fixed price</strong>
             (vaste prijs per taak). Taken zonder waarde tellen als
@@ -1601,7 +1601,7 @@ export default function ToInvoice({ company, fromDate, toDate, onFromChange, onT
         <div className="border-l-2 border-amber-400 pl-3">
           <h4 className="font-semibold text-slate-800 mb-1">B. Task fixed price</h4>
           <p>
-            Voor taken met <code className="text-xs">custom_billing_type ≠
+            Voor taken met <code className="text-xs">xyz_facturering ≠
             "Timesheet based"</code> komt er één regel per taak op de
             factuur (qty = 1). Y-app zoekt het Item op via
             <strong> item_name = taaknaam</strong> en gebruikt dat item_code
@@ -1634,7 +1634,7 @@ export default function ToInvoice({ company, fromDate, toDate, onFromChange, onT
             Een Print Format met <strong>"Smart Urenstaat"</strong> in de naam
             hoort een Jinja-filter te hebben dat per timesheet-rij de Task ophaalt
             en alleen de rijen toont waarvan
-            <code className="text-xs"> custom_billing_type ==
+            <code className="text-xs"> xyz_facturering ==
             "Timesheet based"</code>. Vaste-prijs uren worden
             <strong> niet</strong> in de urenstaat-bijlage afgedrukt.
           </p>
@@ -2055,7 +2055,7 @@ function InvoiceModal({
           {SKIP_BILLED_CHECK && !hasResults && (
             <div className="text-[10px] text-slate-400 flex items-center gap-1 bg-slate-50 rounded p-2">
               <Info size={10} />
-              <span>Test-modus: custom_is_billed check is uitgeschakeld</span>
+              <span>Test-modus: xyz_gefactureerd check is uitgeschakeld</span>
             </div>
           )}
         </div>

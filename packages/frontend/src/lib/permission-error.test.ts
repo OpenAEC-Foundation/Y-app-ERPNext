@@ -26,7 +26,7 @@ test("isPermissionError: een 417 uit de veld-self-heal is GEEN rechtenfout", () 
   // "Field not permitted in query" bevat 'not permitted' maar is een
   // veldprobleem — die mag nooit als rechtenmelding bij de gebruiker landen.
   assert.equal(
-    isPermissionError(new ApiError(417, "Field not permitted in query: custom_address")),
+    isPermissionError(new ApiError(417, "Field not permitted in query: xyz_adres")),
     false
   );
 });

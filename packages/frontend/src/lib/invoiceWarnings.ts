@@ -43,7 +43,7 @@ export const invoiceWarningLabels: Record<InvoiceWarningType, { label: string; c
 
 // ─── Config flags ───
 
-/** Set to false to enable custom_is_billed check (production mode) */
+/** Set to false to enable xyz_gefactureerd check (production mode) */
 export const SKIP_BILLED_CHECK = false;
 
 // ─── Types for validation input ───
@@ -179,7 +179,7 @@ export function runInvoiceValidation(
     });
   }
 
-  // 7. Rows already on a draft SI (custom_is_billed) — always warn, never blocking
+  // 7. Rows already on a draft SI (xyz_gefactureerd) — always warn, never blocking
   const onDraftSI = rows.filter(r => r.customIsBilled);
   if (onDraftSI.length > 0) {
     const hrs = onDraftSI.reduce((s, r) => s + r.hours, 0);
@@ -199,7 +199,7 @@ export function runInvoiceValidation(
       warnings.push({
         type: "billed_check",
         severity: "error",
-        message: `${alreadyBilled.length} regel(s) zijn al gefactureerd (custom_is_billed)`,
+        message: `${alreadyBilled.length} regel(s) zijn al gefactureerd (xyz_gefactureerd)`,
         details: alreadyBilled.map(r => `${r.employeeName}: ${r.tsName} → ${r.salesInvoice}`).join(", "),
         blocking: true,
       });

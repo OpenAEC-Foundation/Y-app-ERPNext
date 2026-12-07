@@ -6,19 +6,10 @@ from frappe import _
 from y_next.api import is_beheerder, vereis_medewerker
 from y_next.api.postbussen import eigen_postbussen
 
-# Wat er van een bedrijf onder een mail komt: naam, logo, website en de
-# huisstijlvelden die de app aan Company toevoegt.
-BEDRIJFSVELDEN = [
-	"name",
-	"company_name",
-	"company_logo",
-	"website",
-	"custom_trade_name",
-	"custom_brand_color_dark",
-	"custom_brand_color_accent",
-	"custom_linkedin_url",
-	"custom_signature_greeting",
-]
+# Wat er van een bedrijf onder een mail komt: naam, logo en website van Company,
+# en de huisstijl van de handtekening uit Bedrijfsinstellingen (XYZ).
+BEDRIJFSVELDEN = ["name", "company_name", "company_logo", "website"]
+HUISSTIJLVELDEN = ["handelsnaam", "huisstijl_tekstkleur", "huisstijl_kleur", "linkedin", "groet"]
 ADRESVELDEN = ["address_line1", "pincode", "city", "phone"]
 
 
@@ -42,7 +33,7 @@ def ondertekening_gegevens(postbus: str | None = None):
 	gebruiker = frappe.session.user
 
 	bus = _postbus(gebruiker, postbus)
-	bedrijf = (bus or {}).get("custom_company") or frappe.db.get_value(
+	bedrijf = (bus or {}).get("company") or frappe.db.get_value(
 		"Employee", {"user_id": gebruiker, "status": "Active"}, "company"
 	)
 	return {
@@ -58,13 +49,16 @@ def _postbus(gebruiker: str, naam: str | None) -> dict | None:
 		return None
 	if not is_beheerder(gebruiker) and naam not in {bus["name"] for bus in eigen_postbussen(gebruiker)}:
 		return None
-	return frappe.db.get_value("Email Account", naam, ["signature", "custom_company"], as_dict=True)
+	return frappe.db.get_value("Email Account", naam, ["signature", "company"], as_dict=True)
 
 
 def _bedrijf(naam: str | None) -> dict | None:
 	if not naam:
 		return None
-	return frappe.db.get_value("Company", naam, BEDRIJFSVELDEN, as_dict=True)
+	bedrijf = frappe.db.get_value("Company", naam, BEDRIJFSVELDEN, as_dict=True)
+	if bedrijf:
+		bedrijf.update(frappe.db.get_value("Bedrijfsinstellingen", naam, HUISSTIJLVELDEN, as_dict=True) or dict.fromkeys(HUISSTIJLVELDEN))
+	return bedrijf
 
 
 def _vestigingsadres(bedrijf: str | None) -> dict | None:

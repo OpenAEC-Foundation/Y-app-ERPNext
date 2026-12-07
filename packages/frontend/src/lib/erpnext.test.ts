@@ -101,7 +101,7 @@ test("fetchCount: hits frappe.client.get_count (never /api/i/<id>/count, never t
 
 test("fetchCount: self-heals on 417 'Field not permitted in query' by dropping the offending filter and retrying", async () => {
   const doctype = "SelfHealCountDoctype";
-  const badField = "custom_address";
+  const badField = "xyz_adres";
   let call = 0;
   const mock = installFetchMock((url) => {
     call++;

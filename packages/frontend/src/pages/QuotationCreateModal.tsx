@@ -128,7 +128,7 @@ export default function QuotationCreateModal({ onClose, onCreated }: Props) {
         party_name: customer!.customer_name,
         transaction_date: new Date().toISOString().split("T")[0],
         valid_till: validTill,
-        custom_description: description || undefined,
+        xyz_omschrijving: description || undefined,
         items: items.map((item) => ({
           item_code: item.item_code,
           item_name: item.item_name,

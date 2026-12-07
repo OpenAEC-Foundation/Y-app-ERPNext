@@ -1142,7 +1142,7 @@ export function TaskDetail({
         priority: createPriority,
         company: getActiveCompany() || undefined,
         exp_end_date: createDeadline || undefined,
-        custom_billing_type: createBillingType || undefined,
+        xyz_facturering: createBillingType || undefined,
       };
       const doc = await createDocument<Task>("Task", docData);
 
