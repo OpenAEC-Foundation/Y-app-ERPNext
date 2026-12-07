@@ -1,5 +1,7 @@
 # Y-Next
 
+> **Aan Y-Next bouwen?** Begin bij [`ONTWIKKELEN.md`](./ONTWIKKELEN.md): waar alles staat, hoe Y samenhangt met XYZ en hoe je bouwt, test en uitgeeft.
+
 Y-Next is een webwerkplek voor **ERPNext 16**: projecten, uren, e-mail,
 agenda, berichten en documenten op je eigen ERPNext-site. De app gebruikt
 de bestaande ERPNext-login en rechten. Geen apart Y-Next-account, geen

@@ -4,6 +4,8 @@
 >
 > If you are a human contributor: this file is also for you. Read it before your first PR.
 
+**Start with [`ONTWIKKELEN.md`](./ONTWIKKELEN.md)** for where things live across repos and how Y-Next relates to XYZ: Y is a screen on the model in `OpenAECStudio/openaec-xyz` (`openaec_bouw`); it has no doctypes or custom fields of its own any more, and every field on an ERPNext doctype is named `xyz_…` and defined there.
+
 For the full feature list, setup instructions, and deploy story, see [`README.md`](./README.md). For release history, see [`CHANGELOG.md`](./CHANGELOG.md). For current in-progress work, see [`STATUS.md`](./STATUS.md) — but do not rely on STATUS.md unless the user explicitly asks.
 
 ---
