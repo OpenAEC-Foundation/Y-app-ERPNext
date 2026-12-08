@@ -2148,6 +2148,7 @@
   "agenda.location_placeholder": "Büro, Teams, Online...",
   "agenda.description_placeholder": "Optionale Details...",
   "agenda.add_jitsi_video": "Jitsi-Videokonferenz hinzufügen",
+  "agenda.jitsi_link_on_save": "Der Link wird beim Speichern in den Termin gesetzt: in der eigenen Umgebung, wenn sie Videotelefonie hat, sonst auf meet.jit.si.",
   "agenda.room_name_placeholder": "raum-name",
   "agenda.invite_emails_placeholder": "kollege@firma.de, kunde@andere.de",
   "agenda.separate_addresses_hint": "Mehrere Adressen mit Komma oder Semikolon trennen",

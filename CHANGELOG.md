@@ -10,6 +10,11 @@ Older entries (v0.3.x and below) are in Dutch; newer entries are in English — 
 
 ## Unreleased
 
+### Videobellen in de eigen omgeving
+- Een afspraak met videovergadering gebruikt de eigen Jitsi Meet van de omgeving (OpenAEC SuperCloud) in plaats van meet.jit.si. De link in de afspraak en in de uitnodiging is een vaste link (`/vergadering?k=…`): een collega die hem opent, komt binnen met zijn eigen naam, een genodigde van buiten als gast.
+- Zonder eigen videobellen (Y-Next buiten de SuperCloud, of videobellen staat uit) blijft het een kamer op meet.jit.si.
+- De agenda herkent de vaste link als videobellink, net als Jitsi- en Teams-links.
+
 ## v0.42.0 — 2026-12-08
 
 ### Y-Next op het model van XYZ

@@ -2301,6 +2301,7 @@
   "agenda.location_placeholder": "Kantoor, Teams, Online...",
   "agenda.description_placeholder": "Optionele details...",
   "agenda.add_jitsi_video": "Jitsi videovergadering toevoegen",
+  "agenda.jitsi_link_on_save": "De link komt in de afspraak zodra je opslaat: in de eigen omgeving als die videobellen heeft, anders op meet.jit.si.",
   "agenda.room_name_placeholder": "room-name",
   "agenda.invite_emails_placeholder": "collega@bedrijf.nl, klant@ander.nl",
   "agenda.separate_addresses_hint": "Meerdere adressen scheiden met komma of puntkomma",

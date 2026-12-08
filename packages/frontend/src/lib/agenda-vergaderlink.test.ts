@@ -58,3 +58,8 @@ test("link tussen punthaken: de > hoort er niet bij", () => {
   const omschr = "Deelnemen <https://teams.microsoft.com/l/meetup-join/19%3ameeting_x%40thread.v2/0>";
   assert.equal(vindVergaderlink(omschr)?.url, "https://teams.microsoft.com/l/meetup-join/19%3ameeting_x%40thread.v2/0");
 });
+
+test("de vaste link van de eigen omgeving wordt herkend als Jitsi", () => {
+  const url = "https://bureau.voorbeeld.test/vergadering?k=overleg&t=1800000000&h=abc123";
+  assert.deepEqual(vindVergaderlink(`Videovergadering: ${url}\nTot dan.`), { url, soort: "jitsi" });
+});

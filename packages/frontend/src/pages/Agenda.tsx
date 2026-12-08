@@ -10,7 +10,7 @@ import {
   berekenSleep, duurUitMinuten, minutenNaarTijd, sleepbaar, tijdNaarMinuten,
   verschuifDatum,
 } from "../lib/agenda-slepen";
-import { fetchList, fetchChildTable, createDocument, updateDocument, deleteDocument } from "../lib/erpnext";
+import { fetchList, fetchChildTable, createDocument, updateDocument, deleteDocument, callMethod } from "../lib/erpnext";
 import {
   aggregateHoursByEmployeeDay,
   fetchTimesheetHourRows,
@@ -26,6 +26,7 @@ import {
 } from "../lib/agenda-herhaling";
 import { COLLEGA_SLEUTEL } from "../lib/agenda-voorladen";
 import { vindVergaderlink } from "../lib/agenda-vergaderlink";
+import { openbareKamer, vergaderlinkVoor } from "../lib/eigen-videobellen";
 import { splitLinks } from "../lib/linkify";
 import { kleurenVoorAgendas } from "../lib/agenda-kleuren";
 import { deelKolommenIn } from "../lib/agenda-indeling";
@@ -727,7 +728,9 @@ function CreateModal({ initial, onClose, onCreated }: {
     }));
   }
 
-  const jitsiUrl = form.jitsiRoom ? `https://meet.jit.si/${form.jitsiRoom}` : "";
+  // De openbare kamer is de terugval; in een omgeving met eigen videobellen
+  // komt bij het opslaan de vaste link van die omgeving ervoor in de plaats.
+  const jitsiUrl = form.jitsiRoom ? openbareKamer(form.jitsiRoom) : "";
 
   /*
    * Uitnodigen kan alleen via de mailserver: die zet de afspraak in de agenda
@@ -746,8 +749,13 @@ function CreateModal({ initial, onClose, onCreated }: {
       const endDt = form.allDay ? form.date : `${form.date} ${form.endTime}:00`;
 
       let description = form.description;
-      if (form.withJitsi && jitsiUrl) {
-        description += `\n\n${t("agenda.jitsi_meeting_label", { url: jitsiUrl })}`;
+      // De link die in de afspraak en in de uitnodiging komt: die van de eigen
+      // omgeving als ze videobellen heeft, anders de openbare kamer.
+      const vergaderUrl = form.withJitsi && jitsiUrl
+        ? (await vergaderlinkVoor(callMethod, form.jitsiRoom, form.date)) ?? jitsiUrl
+        : "";
+      if (vergaderUrl) {
+        description += `\n\n${t("agenda.jitsi_meeting_label", { url: vergaderUrl })}`;
       }
 
       // Deelnemers voor de uitnodiging. Op het CalDAV-pad geeft de server een
@@ -899,10 +907,10 @@ function CreateModal({ initial, onClose, onCreated }: {
             <p style="color:#64748b;margin:4px 0;"><strong>${t("agenda.time_label")}:</strong> ${timeInfo}</p>
             ${form.location ? `<p style="color:#64748b;margin:4px 0;"><strong>${t("agenda.location")}:</strong> ${form.location}</p>` : ""}
             ${form.description ? `<p style="color:#475569;margin:12px 0;">${form.description.replace(/\n/g, "<br>")}</p>` : ""}
-            ${form.withJitsi && jitsiUrl ? `
+            ${vergaderUrl ? `
               <div style="margin:16px 0;padding:12px 16px;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
                 <p style="margin:0 0 8px;font-weight:600;color:#1d4ed8;">${t("agenda.jitsi_video_meeting")}</p>
-                <a href="${jitsiUrl}" style="color:#2563eb;text-decoration:none;font-size:14px;">${jitsiUrl}</a>
+                <a href="${vergaderUrl}" style="color:#2563eb;text-decoration:none;font-size:14px;">${vergaderUrl}</a>
               </div>
             ` : ""}
           </div>
@@ -917,7 +925,7 @@ function CreateModal({ initial, onClose, onCreated }: {
               to: inviteRecipients,
               subject: t("agenda.invite_subject", { title: form.title, date: form.date }),
               html: bodyHtml,
-              text: t("agenda.invite_text", { title: form.title, date: form.date, time: timeInfo, location: form.location ? `\n${t("agenda.location")}: ${form.location}` : "", jitsi: form.withJitsi ? `\nJitsi: ${jitsiUrl}` : "" }),
+              text: t("agenda.invite_text", { title: form.title, date: form.date, time: timeInfo, location: form.location ? `\n${t("agenda.location")}: ${form.location}` : "", jitsi: vergaderUrl ? `\nJitsi: ${vergaderUrl}` : "" }),
               icalEvent: { method: "REQUEST", content: inviteIcs },
             }),
           });
@@ -1109,10 +1117,7 @@ function CreateModal({ initial, onClose, onCreated }: {
                     className="flex-1 px-2 py-1.5 border border-slate-200 rounded text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder={t("agenda.room_name_placeholder")} />
                 </div>
-                {jitsiUrl && (
-                  <a href={jitsiUrl} target="_blank" rel="noopener noreferrer"
-                    className="text-xs text-blue-600 hover:underline mt-1 inline-block">{jitsiUrl}</a>
-                )}
+                <p className="text-xs text-slate-500 mt-1">{t("agenda.jitsi_link_on_save")}</p>
               </div>
             )}
           </div>
