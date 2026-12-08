@@ -15,6 +15,9 @@ export type VergaderSoort = "jitsi" | "teams";
 // Outlook hem in platte tekst omheen zet ("<https://...>").
 const PATRONEN: { soort: VergaderSoort; regex: RegExp }[] = [
   { soort: "jitsi", regex: /https:\/\/meet\.jit\.si\/[^\s<>"']+/ },
+  // De eigen Jitsi van een omgeving van de SuperCloud: een vaste link die bij
+  // het openen een toegangsbewijs afgeeft (zie eigen-videobellen.ts).
+  { soort: "jitsi", regex: /https?:\/\/[^\s<>"'/]+\/vergadering\?k=[^\s<>"']+/ },
   // Zakelijk ("teams.microsoft.com/meet/..." en "/l/meetup-join/...") en
   // persoonlijk ("teams.live.com/meet/..."). Niet de links naar
   // vergaderopties of hulp: alleen die om deel te nemen.

@@ -2301,6 +2301,7 @@
   "agenda.location_placeholder": "Office, Teams, Online...",
   "agenda.description_placeholder": "Optional details...",
   "agenda.add_jitsi_video": "Add Jitsi video meeting",
+  "agenda.jitsi_link_on_save": "The link is added to the appointment when you save: in your own environment if it has video calling, otherwise on meet.jit.si.",
   "agenda.room_name_placeholder": "room-name",
   "agenda.invite_emails_placeholder": "colleague@company.com, customer@other.com",
   "agenda.separate_addresses_hint": "Separate multiple addresses with comma or semicolon",
