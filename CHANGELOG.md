@@ -10,6 +10,20 @@ Older entries (v0.3.x and below) are in Dutch; newer entries are in English — 
 
 ## Unreleased
 
+## v0.42.0 — 2026-12-08
+
+### Y-Next op het model van XYZ
+- Y-Next is een scherm op het model van XYZ (`openaec_bouw`): de doctypes die Y gebruikte, staan daar onder een eigen naam, met hun gegevens. De app heeft geen eigen doctypes en geen eigen velden meer en vraagt `openaec_bouw` op de site (`required_apps`). Een bestaande omgeving wordt bij de migratie omgezet; zonder XYZ weigert de migratie.
+- Alle eigen velden op ERPNext-doctypes heten `xyz_…` in plaats van `custom_…` en komen uit de laag van XYZ. `setup/custom_fields.json` is vervallen. De referentie van de klant op een factuur is `po_no`, het bedrijf van een postvak `Email Account.company`; een inactief bedrijf is `xyz_inactief`.
+- De huisstijl van de e-mailondertekening (handelsnaam, groet, LinkedIn, kleuren) komt uit Bedrijfsinstellingen van XYZ.
+
+### Nieuw
+- Vergaderverslagen uit het model van XYZ, met actiepunten.
+- Borging in het veld: de borgingsmomenten van XYZ op de telefoon (`/borging`).
+
+### Voor ontwikkelaars
+- `ONTWIKKELEN.md`: waar alles staat en hoe Y samenhangt met XYZ. `provision-y-next.mjs` leest de velden uit `data/laag.json` van XYZ.
+
 ## v0.41.0 — 2026-12-03
 
 ### Lichte werkplek
