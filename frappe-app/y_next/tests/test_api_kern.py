@@ -331,7 +331,7 @@ class TestMogelijkheden(ApiTestCase):
 			self.assertIn(doctype, antwoord["doctypes"])
 		self.assertEqual(
 			set(antwoord),
-			{"app_versie", "apps", "doctypes", "velden", "taak_workflow", "mailserver_ingesteld", "cad_viewer"},
+			{"app_versie", "apps", "doctypes", "velden", "taak_workflow", "mailserver_ingesteld", "paginas", "cad_viewer"},
 		)
 
 	def test_meldt_velden_die_niet_overal_bestaan(self):
@@ -376,3 +376,19 @@ class TestMogelijkheden(ApiTestCase):
 		instelling.save(ignore_permissions=True)
 		frappe.set_user(ANNA)
 		self.assertFalse(roep("y_next_mogelijkheden")["mailserver_ingesteld"])
+
+	def test_interne_paginas_staan_uit_tot_de_beheerder_ze_aanzet(self):
+		frappe.db.delete("Instelling", {"name": "interne-paginas"})
+		self.assertEqual(
+			roep("y_next_mogelijkheden")["paginas"],
+			{"werkplekken": False, "ecosysteem": False, "brainstorm": False},
+		)
+		frappe.get_doc(
+			{"doctype": "Instelling", "setting_key": "interne-paginas", "setting_value": "Werkplekken, brainstorm"}
+		).insert(ignore_permissions=True)
+		self.assertEqual(
+			roep("y_next_mogelijkheden")["paginas"],
+			{"werkplekken": True, "ecosysteem": False, "brainstorm": True},
+		)
+		frappe.db.set_value("Instelling", "interne-paginas", "setting_value", "alle")
+		self.assertTrue(all(roep("y_next_mogelijkheden")["paginas"].values()))

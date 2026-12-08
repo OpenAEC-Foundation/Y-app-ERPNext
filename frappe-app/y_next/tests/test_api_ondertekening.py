@@ -12,11 +12,11 @@ GAST = "bezoeker@voorbeeld.test"
 BAAS = "baas@voorbeeld.test"
 
 HUISSTIJL = {
-	"custom_trade_name": "Voorbeeld Bouw",
-	"custom_brand_color_dark": "#350E35",
-	"custom_brand_color_accent": "#44B6A8",
-	"custom_linkedin_url": "https://www.linkedin.com/company/voorbeeld",
-	"custom_signature_greeting": "Kind regards,",
+	"handelsnaam": "Voorbeeld Bouw",
+	"huisstijl_tekstkleur": "#350E35",
+	"huisstijl_kleur": "#44B6A8",
+	"linkedin": "https://www.linkedin.com/company/voorbeeld",
+	"groet": "Kind regards,",
 	"website": "www.voorbeeld.test",
 }
 
@@ -51,7 +51,13 @@ class TestOndertekeningGegevens(IntegrationTestCase):
 		maak_gebruiker(GAST, "Bezoeker")
 		maak_gebruiker(BAAS, "Baas", rollen=("System Manager",))
 		# Een kopie: set_value zet er zelf velden bij.
-		frappe.db.set_value("Company", cls.bedrijf, dict(HUISSTIJL))
+		# Naam en website staan op het bedrijf, de huisstijl van de handtekening in Bedrijfsinstellingen (XYZ).
+		frappe.db.set_value("Company", cls.bedrijf, "website", HUISSTIJL["website"])
+		from openaec_bouw import bedrijfsinstellingen
+
+		instellingen = bedrijfsinstellingen.voor(cls.bedrijf)
+		instellingen.update({k: v for k, v in HUISSTIJL.items() if k != "website"})
+		instellingen.save(ignore_permissions=True)
 		# Een eerder aangemaakt vestigingsadres zou de uitkomst bepalen.
 		frappe.db.set_value("Address", {"is_your_company_address": 1}, "is_your_company_address", 0)
 		maak_adres("Een klant", "Klantlaan 9", None, 0)
@@ -60,7 +66,7 @@ class TestOndertekeningGegevens(IntegrationTestCase):
 		frappe.db.set_value(
 			"Email Account",
 			cls.postbus,
-			{"custom_company": cls.bedrijf, "signature": "<p>Team Verkoop</p>"},
+			{"company": cls.bedrijf, "signature": "<p>Team Verkoop</p>"},
 		)
 
 	def tearDown(self):
@@ -105,11 +111,11 @@ class TestOndertekeningGegevens(IntegrationTestCase):
 				"company_name",
 				"company_logo",
 				"website",
-				"custom_trade_name",
-				"custom_brand_color_dark",
-				"custom_brand_color_accent",
-				"custom_linkedin_url",
-				"custom_signature_greeting",
+				"handelsnaam",
+				"huisstijl_tekstkleur",
+				"huisstijl_kleur",
+				"linkedin",
+				"groet",
 			},
 		)
 

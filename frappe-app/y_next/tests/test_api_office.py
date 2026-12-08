@@ -323,7 +323,7 @@ class TestOffice(IntegrationTestCase):
 	def test_receipt_cannot_be_created_through_generic_document_api(self):
 		frappe.set_user("Administrator")
 		self.assertRaises(frappe.PermissionError, frappe.get_doc({
-			"doctype": "Y Office Save", "operation_id": str(uuid.uuid4()), "actor": EDITOR,
+			"doctype": "Office Opslag", "operation_id": str(uuid.uuid4()), "actor": EDITOR,
 			"source_file": self.source.name, "expected_sha256": "0" * 64, "input_sha256": "1" * 64,
 			"upload_filename": "_Test Edited.docx",
 		}).insert)

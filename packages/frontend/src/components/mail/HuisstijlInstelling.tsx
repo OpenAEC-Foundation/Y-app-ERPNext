@@ -15,7 +15,7 @@ import {
  * Het lettertype voor uitgaande e-mail — één instelling voor de hele organisatie.
  *
  * Opslaan kan alleen een System Manager; dat is geen beperking die hier wordt
- * afgedwongen maar een die ERPNext zelf stelt op `Y Next Setting`. Daarom
+ * afgedwongen maar een die ERPNext zelf stelt op `Instelling`. Daarom
  * meldt dit scherm de uitkomst van het opslaan in plaats van te doen alsof het
  * altijd lukt: een beheerder die het niet is, hoort dat te merken.
  *

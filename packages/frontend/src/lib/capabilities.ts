@@ -6,7 +6,7 @@
  * standaard ERPNext-API, inclusief mail (Communication-adapter, zie
  * `mail-erpnext.ts`), berichten (Notification Log-adapter, zie
  * `messages-erpnext.ts`) en extensions (client-side sandbox-bridge met opslag
- * in het `Y Next Setting`-doctype). Wat écht een Express-only dienst
+ * in het `Instelling`-doctype). Wat écht een Express-only dienst
  * vereist — IMAP-webmail, de multi-platform messenger-brug, websocket,
  * terminal, Nextcloud, CalDAV/O365-brug, stats-aggregatie, wachtwoordkluis,
  * synced-prefs, printview, shared-settings, desktop — blijft uit, omdat er
@@ -20,6 +20,8 @@
  * module blijft de ene plek waar dat wordt beslist.
  */
 
+import { leesMogelijkheden, type Mogelijkheden } from "./mogelijkheden.ts";
+
 /**
  * Hoe een uitgeschakelde pagina zich gedraagt.
  * - "visible": de route bestaat en toont een ComingSoon-pagina.
@@ -32,7 +34,7 @@ export const DISABLED_PAGE_MODE: "visible" | "hidden" = "visible";
  * wachtwoordkluis) blijven op "volgt later" staan — er is geen server die ze
  * kan bedienen. Webmail (IMAP), extensions en Berichten zijn hier inmiddels
  * vanaf: die draaien nu op respectievelijk de Communication-adapter, de
- * `Y Next Setting`-doctype-opslag en de Notification Log-adapter, zie
+ * `Instelling`-doctype-opslag en de Notification Log-adapter, zie
  * `ENABLED_FEATURES`.
  */
 const DISABLED_PATH_PREFIXES = [
@@ -45,6 +47,21 @@ export function isPageEnabled(path: string): boolean {
   return !DISABLED_PATH_PREFIXES.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`)
   );
+}
+
+/**
+ * Pagina's voor de eigen organisatie. Op een site met de Frappe-app staan ze
+ * uit tot de beheerder ze aanzet (`Instelling` `interne-paginas`); de
+ * pagina geeft dat mee in `window.y_next_mogelijkheden.paginas`. Op een site
+ * zonder de app is er geen voorkennis en blijven ze zichtbaar, zoals voorheen.
+ */
+export const OPT_IN_PAGES = ["werkplekken", "ecosysteem", "brainstorm"] as const;
+
+/** Een pagina die op deze site niet is aangezet: weg uit het menu en niet te openen. */
+export function isPageHidden(path: string, mogelijkheden: Mogelijkheden | null = leesMogelijkheden()): boolean {
+  if (!mogelijkheden) return false;
+  const pagina = OPT_IN_PAGES.find((naam) => path === `/${naam}` || path.startsWith(`/${naam}/`));
+  return pagina ? mogelijkheden.paginas?.[pagina] !== true : false;
 }
 
 export type ServerFeature =

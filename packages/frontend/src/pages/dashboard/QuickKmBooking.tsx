@@ -115,7 +115,7 @@ export function StatusBadge({ status }: { status: string }) {
 /**
  * Kilometers boeken.
  *
- * Elke rit is één `Y Km Registratie`-document (zie lib/declaraties.ts). Het
+ * Elke rit is één `Kilometerregistratie`-document (zie lib/declaraties.ts). Het
  * kilometertarief komt uit de gedeelde instelling en wordt op het document
  * vastgelegd, zodat een latere tariefwijziging bestaande ritten niet herrekent.
  *
@@ -173,7 +173,7 @@ export function QuickKmBooking({ hideRecentTrips = false, onHeaderClick, onGeboe
     { van: "", naar: "", kilometers: 0, datum: "", retour: true },
   );
   const [savingTrip, setSavingTrip] = useState(false);
-  // Waar zodra een lijstquery heeft bevestigd dat `Y Km Registratie` niet op
+  // Waar zodra een lijstquery heeft bevestigd dat `Kilometerregistratie` niet op
   // deze site bestaat — dan is het provisioningscript nog niet gedraaid.
   // Zonder deze check toont het formulier zich als werkend en faalt pas de
   // knop, met een kale 404.
@@ -372,7 +372,7 @@ export function QuickKmBooking({ hideRecentTrips = false, onHeaderClick, onGeboe
       setTimeout(() => setSuccess(""), 5000);
     } catch (err) {
       // Een 403 betekent hier dat deze ERPNext-gebruiker geen `create` heeft op
-      // Y Km Registratie — het provisioningscript kent dat recht toe aan de
+      // Kilometerregistratie — het provisioningscript kent dat recht toe aan de
       // rollen Employee en Projects User.
       if (err instanceof ApiError && err.status === 403) {
         setFormError(t("declaraties.create_forbidden"));
@@ -479,7 +479,7 @@ export function QuickKmBooking({ hideRecentTrips = false, onHeaderClick, onGeboe
           </div>
           {/* Het "Reistype"-veld van de oude Travel-Request-opzet is vervangen
               door een projectkoppeling: dat is een echt veld op
-              `Y Km Registratie` en bruikbaar voor projectkosten. Een
+              `Kilometerregistratie` en bruikbaar voor projectkosten. Een
               reisaanvraag kent geen project, dus daar valt het weg. */}
           {!viaReisaanvraag && <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">{t("declaraties.project_optional")}</label>

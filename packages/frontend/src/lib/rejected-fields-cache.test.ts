@@ -79,12 +79,12 @@ test("self-heal: een afgewezen veld wordt naar sessionStorage weggeschreven", as
   const storage = installSessionStorage();
   const restoreWarn = silenceWarn();
   resetRejectedFieldsCache();
-  const mock = installFetchMock(rejectingHandler("custom_address"));
+  const mock = installFetchMock(rejectingHandler("xyz_adres"));
   try {
-    await fetchList("Project", { fields: ["name", "custom_address"] });
+    await fetchList("Project", { fields: ["name", "xyz_adres"] });
     const raw = storage.store.get(STORAGE_KEY);
     assert.ok(raw, "de uitsluitlijst hoort in sessionStorage te staan");
-    assert.deepEqual(JSON.parse(raw as string), { Project: ["custom_address"] });
+    assert.deepEqual(JSON.parse(raw as string), { Project: ["xyz_adres"] });
   } finally {
     mock.restore();
     resetRejectedFieldsCache();
@@ -97,9 +97,9 @@ test("self-heal: meerdere velden op meerdere doctypes blijven gescheiden in de o
   const storage = installSessionStorage();
   const restoreWarn = silenceWarn();
   resetRejectedFieldsCache();
-  // Wijst zowel custom_address als custom_project_manager af (Project) en
+  // Wijst zowel xyz_adres als xyz_projectleider af (Project) en
   // workflow_state (Task) — de 417-keten uit e2e-report-1 §3.
-  const bad = new Set(["custom_address", "custom_project_manager", "workflow_state"]);
+  const bad = new Set(["xyz_adres", "xyz_projectleider", "workflow_state"]);
   const mock = installFetchMock((url) => {
     const fieldsMatch = /fields=([^&]+)/.exec(url);
     const fields: string[] = fieldsMatch ? JSON.parse(decodeURIComponent(fieldsMatch[1])) : [];
@@ -113,10 +113,10 @@ test("self-heal: meerdere velden op meerdere doctypes blijven gescheiden in de o
     return { status: 200, body: { data: [] } };
   });
   try {
-    await fetchList("Project", { fields: ["name", "custom_address", "custom_project_manager"] });
+    await fetchList("Project", { fields: ["name", "xyz_adres", "xyz_projectleider"] });
     await fetchList("Task", { fields: ["name", "workflow_state"] });
     const parsed = JSON.parse(storage.store.get(STORAGE_KEY) as string);
-    assert.deepEqual(parsed.Project.sort(), ["custom_address", "custom_project_manager"]);
+    assert.deepEqual(parsed.Project.sort(), ["xyz_adres", "xyz_projectleider"]);
     assert.deepEqual(parsed.Task, ["workflow_state"]);
   } finally {
     mock.restore();
@@ -129,22 +129,22 @@ test("self-heal: meerdere velden op meerdere doctypes blijven gescheiden in de o
 test("self-heal: een volgende paginalaad leest de lijst terug — geen enkele 417 meer", async () => {
   // Simuleert de reload: opslag gevuld, geheugen leeg.
   const storage = installSessionStorage({
-    [STORAGE_KEY]: JSON.stringify({ Project: ["custom_address", "custom_project_manager"] }),
+    [STORAGE_KEY]: JSON.stringify({ Project: ["xyz_adres", "xyz_projectleider"] }),
   });
   const restoreWarn = silenceWarn();
-  const mock = installFetchMock(rejectingHandler("custom_address"));
+  const mock = installFetchMock(rejectingHandler("xyz_adres"));
   try {
     loadRejectedFieldsFromStorage();
     const rows = await fetchList<{ name: string }>("Project", {
-      fields: ["name", "custom_address", "custom_project_manager"],
+      fields: ["name", "xyz_adres", "xyz_projectleider"],
       // eigen filter zodat deze call niet uit de responscache van een
       // eerdere test komt
       limit_page_length: 7,
     });
     assert.deepEqual(rows, [{ name: "PROJ-0001" }]);
     assert.equal(mock.calls.length, 1, "precies één round-trip: geen 417-keten meer");
-    assert.doesNotMatch(mock.calls[0], /custom_address/);
-    assert.doesNotMatch(mock.calls[0], /custom_project_manager/);
+    assert.doesNotMatch(mock.calls[0], /xyz_adres/);
+    assert.doesNotMatch(mock.calls[0], /xyz_projectleider/);
   } finally {
     mock.restore();
     resetRejectedFieldsCache();
@@ -154,7 +154,7 @@ test("self-heal: een volgende paginalaad leest de lijst terug — geen enkele 41
 });
 
 test("loadRejectedFieldsFromStorage: negeert corrupte of onverwacht gevormde inhoud", () => {
-  for (const raw of ["{niet-json", "[]", '"tekst"', "null", '{"Project":"custom_address"}']) {
+  for (const raw of ["{niet-json", "[]", '"tekst"', "null", '{"Project":"xyz_adres"}']) {
     const storage = installSessionStorage({ [STORAGE_KEY]: raw });
     try {
       // Mag nooit gooien — dit draait bij module-init.
@@ -171,14 +171,14 @@ test("self-heal: zonder bruikbare sessionStorage blijft het gedrag in-memory wer
   resetRejectedFieldsCache();
   // Geen sessionStorage geïnstalleerd (de Node-default, en het pad van een
   // browser met geblokkeerde opslag).
-  const mock = installFetchMock(rejectingHandler("custom_address"));
+  const mock = installFetchMock(rejectingHandler("xyz_adres"));
   try {
-    await fetchList("NoStorageDoctype", { fields: ["name", "custom_address"] });
+    await fetchList("NoStorageDoctype", { fields: ["name", "xyz_adres"] });
     assert.equal(mock.calls.length, 2, "417 + geslaagde retry");
     // Tweede call: veld wordt vooraf al weggelaten, dus geen nieuwe 417.
-    await fetchList("NoStorageDoctype", { fields: ["name", "custom_address"], limit_page_length: 9 });
+    await fetchList("NoStorageDoctype", { fields: ["name", "xyz_adres"], limit_page_length: 9 });
     assert.equal(mock.calls.length, 3);
-    assert.doesNotMatch(mock.calls[2], /custom_address/);
+    assert.doesNotMatch(mock.calls[2], /xyz_adres/);
   } finally {
     mock.restore();
     resetRejectedFieldsCache();
@@ -200,9 +200,9 @@ test("persist: een gooiende setItem (quota vol) breekt de self-heal niet", async
   } as unknown as Storage;
   const restoreWarn = silenceWarn();
   resetRejectedFieldsCache();
-  const mock = installFetchMock(rejectingHandler("custom_address"));
+  const mock = installFetchMock(rejectingHandler("xyz_adres"));
   try {
-    const rows = await fetchList<{ name: string }>("QuotaDoctype", { fields: ["name", "custom_address"] });
+    const rows = await fetchList<{ name: string }>("QuotaDoctype", { fields: ["name", "xyz_adres"] });
     assert.deepEqual(rows, [{ name: "PROJ-0001" }]);
   } finally {
     mock.restore();

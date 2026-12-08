@@ -55,14 +55,18 @@ interface ConceptRij {
   in_reply_to?: unknown;
   reference_doctype?: unknown;
   reference_name?: unknown;
+  xyz_koppeling_doctype?: unknown;
+  xyz_koppeling_naam?: unknown;
 }
 
 const tekst = (v: unknown) => String(v ?? "").trim();
 
 /** Eén rij uit ERPNext als concept. */
 export function naarConcept(rij: ConceptRij): ServerConcept {
-  const doctype = tekst(rij.reference_doctype);
-  const docnaam = tekst(rij.reference_name);
+  // De Frappe-app bewaart de koppeling van een concept in eigen velden, zodat het
+  // concept in geen enkele tijdlijn komt; die gaan voor op de gewone verwijzing.
+  const doctype = tekst(rij.xyz_koppeling_doctype || rij.reference_doctype);
+  const docnaam = tekst(rij.xyz_koppeling_naam || rij.reference_name);
   return {
     name: tekst(rij.name),
     aan: tekst(rij.recipients),
@@ -77,6 +81,10 @@ export function naarConcept(rij: ConceptRij): ServerConcept {
   };
 }
 
+const CONCEPT_VELDEN = ["name", "subject", "content", "recipients", "cc", "bcc", "sender", "modified",
+  "in_reply_to", "reference_doctype", "reference_name"];
+const KOPPELING_VELDEN = ["xyz_koppeling_doctype", "xyz_koppeling_naam"];
+
 /**
  * De concepten op de server, nieuwste eerst.
  *
@@ -86,17 +94,21 @@ export function naarConcept(rij: ConceptRij): ServerConcept {
  */
 export async function haalServerConcepten(afzender?: string, limiet = 50): Promise<ServerConcept[]> {
   const adres = (afzender || "").trim().toLowerCase();
+  const vraag = (fields: string[]) => fetchList<ConceptRij>("Communication", {
+    fields,
+    filters: adres ? [...CONCEPT_FILTERS, ["sender", "=", adres]] : CONCEPT_FILTERS,
+    order_by: "modified desc",
+    limit_page_length: limiet,
+  });
   try {
-    const rijen = await fetchList<ConceptRij>("Communication", {
-      fields: ["name", "subject", "content", "recipients", "cc", "bcc", "sender", "modified",
-        "in_reply_to", "reference_doctype", "reference_name"],
-      filters: adres ? [...CONCEPT_FILTERS, ["sender", "=", adres]] : CONCEPT_FILTERS,
-      order_by: "modified desc",
-      limit_page_length: limiet,
-    });
-    return rijen.map(naarConcept);
+    return (await vraag([...CONCEPT_VELDEN, ...KOPPELING_VELDEN])).map(naarConcept);
   } catch {
-    return [];
+    // Een site zonder de Frappe-app kent de eigen velden niet en weigert de vraag.
+    try {
+      return (await vraag(CONCEPT_VELDEN)).map(naarConcept);
+    } catch {
+      return [];
+    }
   }
 }
 

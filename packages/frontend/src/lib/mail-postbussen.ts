@@ -18,7 +18,7 @@
  */
 
 /**
- * De instelling (`Y Next Setting`) met de adressen van de gedeelde
+ * De instelling (`Instelling`) met de adressen van de gedeelde
  * postbussen. Welke bussen gedeeld zijn verschilt per organisatie; zonder
  * instelling zijn het er geen.
  */

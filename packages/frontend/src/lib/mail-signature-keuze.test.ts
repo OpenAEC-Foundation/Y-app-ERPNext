@@ -20,11 +20,11 @@ const INGEVULD = {
   name: "Voorbeeld Bouw B.V.",
   company_logo: "/files/logo-voorbeeld.png",
   website: "www.voorbeeld.nl",
-  custom_trade_name: "Voorbeeld Bouw",
-  custom_brand_color_dark: "#350E35",
-  custom_brand_color_accent: "#44b6a8",
-  custom_linkedin_url: "https://www.linkedin.com/company/voorbeeld",
-  custom_signature_greeting: "Kind regards,",
+  handelsnaam: "Voorbeeld Bouw",
+  huisstijl_tekstkleur: "#350E35",
+  huisstijl_kleur: "#44b6a8",
+  linkedin: "https://www.linkedin.com/company/voorbeeld",
+  groet: "Kind regards,",
 };
 
 test("huisstijlUitBedrijf: neemt over wat het bedrijf heeft ingevuld", () => {
@@ -60,7 +60,7 @@ test("huisstijlUitBedrijf: een bedrijf dat niets heeft ingevuld krijgt een neutr
 });
 
 test("huisstijlUitBedrijf: alleen een accentkleur kleurt ook alleen het accent", () => {
-  const stijl = huisstijlUitBedrijf({ name: "Voorbeeld", custom_brand_color_accent: "#f00" });
+  const stijl = huisstijlUitBedrijf({ name: "Voorbeeld", huisstijl_kleur: "#f00" });
   assert.equal(stijl.kleurAccent, "#f00");
   assert.equal(stijl.kleurDonker, STANDAARD_KLEUR);
   assert.equal(stijl.ingevuld, true);
@@ -68,7 +68,7 @@ test("huisstijlUitBedrijf: alleen een accentkleur kleurt ook alleen het accent",
 
 test("huisstijlUitBedrijf: een kleur die geen kleurcode is komt niet in de opmaak", () => {
   // De waarde gaat in een style-attribuut; alleen een kleurcode mag daar staan.
-  const stijl = huisstijlUitBedrijf({ name: "Voorbeeld", custom_brand_color_dark: 'red;background:url("x")' });
+  const stijl = huisstijlUitBedrijf({ name: "Voorbeeld", huisstijl_tekstkleur: 'red;background:url("x")' });
   assert.equal(stijl.kleurDonker, STANDAARD_KLEUR);
 });
 

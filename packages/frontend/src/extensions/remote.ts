@@ -9,10 +9,10 @@
  * Y-next draait zonder eigen server, dus dit slaat niet meer op via
  * `/api/instances/.../settings` (Express, `instance_settings`-tabel).
  * De installed-extensions-lijst leeft nu in ERPNext zelf, op één document
- * van het generieke custom DocType `Y Next Setting` (autoname
+ * van het generieke custom DocType `Instelling` (autoname
  * "field:setting_key", dus de docname IS de sleutel): key
  * `remote-extensions`, waarde de JSON-gestringify'de `RemoteExtension[]`
- * in `setting_value`. Zelfde provisioning-script als "Y Meeting Note"
+ * in `setting_value`. Zelfde provisioning-script als "Vergaderverslag"
  * (scripts/provision-y-next.mjs). localStorage blijft de leescache zodat
  * de sidebar meteen rendert; revalidatie loopt op de achtergrond.
  */
@@ -36,7 +36,7 @@ export interface RemoteExtension {
   visibility?: "all" | "employer" | "employee";
 }
 
-const SETTING_DOCTYPE = "Y Next Setting";
+const SETTING_DOCTYPE = "Instelling";
 const SETTING_KEY = "remote-extensions";
 const LS_PREFIX = "pref_";
 const CHANGE_EVENT = "y-app:remote-extensions-changed";

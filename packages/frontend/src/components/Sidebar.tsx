@@ -4,14 +4,14 @@ import {
   FileBarChart, ClipboardCheck, Users, CalendarDays, Map as MapIcon, Search,
   TrendingUp, Clock, PieChart, BookOpen, Receipt, Truck, Timer,
   FileSpreadsheet, Wallet, CalendarCheck, Settings, BarChart3,
-  ListTodo, LayoutDashboard, UserCheck, Cloud, ListTree,
+  ListTodo, Lightbulb, Armchair, Boxes, LayoutDashboard, UserCheck, Cloud, ListTree,
   Calendar, CalendarRange, ChevronDown, ChevronRight, Landmark, BookMarked, Shield, MessageSquare, ClipboardList, Contact,
-  Target, Banknote, PenLine, X, PanelLeftClose, PanelLeftOpen, Puzzle, NotebookPen,
+  Target, Banknote, PenLine, X, PanelLeftClose, PanelLeftOpen, Puzzle, NotebookPen, ShieldCheck,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getActiveCompany } from "../lib/instances";
 import { getModuleConfig, isItemEnabled, isSectionEnabled, ALWAYS_VISIBLE } from "../lib/modules";
-import { DISABLED_PAGE_MODE, isFeatureEnabled, isPageEnabled, type ServerFeature } from "../lib/capabilities";
+import { DISABLED_PAGE_MODE, isFeatureEnabled, isPageEnabled, isPageHidden, type ServerFeature } from "../lib/capabilities";
 import { getModuleAccess, type ModuleAccess } from "../lib/module-access";
 import { unseenCount } from "../lib/mail-erpnext";
 import { useRemoteExtensions } from "../extensions/remote";
@@ -36,8 +36,8 @@ export type Page =
   | "calendar" | "weekplanning" | "ledgers" | "bank-transactions" | "booking-program"
   | "wiki" | "passwords" | "messenger" | "erpnext-overview" | "contacts"
   | "meeting-notes" | "notities" | "leads" | "liquidity-planning" | "letters"
-  | "release-notes" | "office"
-  | "to-invoice";
+  | "release-notes" | "office" | "brainstorm" | "werkplekken" | "ecosysteem"
+  | "to-invoice" | "borging";
 
 export type ViewMode = "employer" | "employee";
 
@@ -60,8 +60,8 @@ interface SidebarProps {
 const ROLE_PAGE_MAP: Record<string, Set<Page>> = {
   "HR User": new Set(["employees", "leave", "expenses", "loonaangifte", "management-dashboard"]),
   "HR Manager": new Set(["employees", "leave", "expenses", "loonaangifte", "management-dashboard"]),
-  "Projects User": new Set(["projects", "tasks", "subtasks", "planning", "roadmap", "timesheets"]),
-  "Projects Manager": new Set(["projects", "tasks", "subtasks", "planning", "roadmap", "timesheets"]),
+  "Projects User": new Set(["projects", "tasks", "subtasks", "planning", "roadmap", "timesheets", "borging"]),
+  "Projects Manager": new Set(["projects", "tasks", "subtasks", "planning", "roadmap", "timesheets", "borging"]),
   "Accounts User": new Set(["sales", "purchase", "quotations", "salesorders", "deliverynotes", "financieel-dashboard", "revenue", "outstanding", "cost-insight", "jaarrekening", "btw", "profitability", "ledgers", "bank-transactions", "booking-program", "liquidity-planning", "to-invoice", "management-dashboard"]),
   "Accounts Manager": new Set(["sales", "purchase", "quotations", "salesorders", "deliverynotes", "financieel-dashboard", "revenue", "outstanding", "cost-insight", "jaarrekening", "btw", "profitability", "ledgers", "bank-transactions", "booking-program", "liquidity-planning", "to-invoice", "management-dashboard"]),
   "Sales User": new Set(["sales", "quotations", "salesorders", "deliverynotes", "leads"]),
@@ -72,7 +72,7 @@ const ROLE_PAGE_MAP: Record<string, Set<Page>> = {
 
 /** Pages everyone can see regardless of roles */
 const UNIVERSAL_PAGES: Set<Page> = new Set([
-  "dashboard", "settings", "contacts", "calendar", "weekplanning", "todo", "wiki",
+  "dashboard", "settings", "contacts", "calendar", "weekplanning", "todo", "wiki", "brainstorm", "werkplekken", "ecosysteem",
   "webmail", "messenger", "meeting-notes", "notities", "letters", "release-notes",
   "nextcloud-files", "nextcloud-talk", "passwords", "erpnext-overview", "office",
 ]);
@@ -155,11 +155,13 @@ function getSections(): NavSection[] {
       collapsible: true,
       items: [
         { id: "projects", labelKey: "nav.projects", icon: FolderKanban },
+        { id: "ecosysteem", labelKey: "nav.ecosysteem", icon: Boxes },
         { id: "quotations", labelKey: "nav.quotations", icon: FileBarChart, visibility: "employer" },
         { id: "salesorders", labelKey: "nav.salesorders", icon: ClipboardCheck, visibility: "employer" },
         { id: "leads", labelKey: "nav.leads", icon: Target, visibility: "employer" },
         { id: "notities", labelKey: "nav.notes", icon: NotebookPen },
         { id: "meeting-notes", labelKey: "nav.meeting_notes", icon: FileText, visibility: "employer" },
+        { id: "borging", labelKey: "nav.borging", icon: ShieldCheck },
         { id: "deliverynotes", labelKey: "nav.deliverynotes", icon: Truck, visibility: "employer" },
       ],
     },
@@ -171,9 +173,11 @@ function getSections(): NavSection[] {
         { id: "tasks", labelKey: "nav.tasks", icon: CheckSquare },
         { id: "subtasks", labelKey: "nav.subtasks", icon: ListTree },
         { id: "planning", labelKey: "nav.planning", icon: CalendarDays },
+        { id: "werkplekken", labelKey: "nav.werkplekken", icon: Armchair },
         { id: "roadmap", labelKey: "nav.roadmap", icon: MapIcon },
         { id: "timesheets", labelKey: "nav.timesheets", icon: Timer },
         { id: "todo", labelKey: "nav.todo", icon: ListTodo },
+        { id: "brainstorm", labelKey: "nav.brainstorm", icon: Lightbulb },
       ],
     },
     {
@@ -382,6 +386,12 @@ export default function Sidebar({ activePage, onNavigate, viewMode, onViewModeCh
     .map((section) => (accessiblePages === "all" || viewMode === "employee") ? section : ({
       ...section,
       items: section.items.filter((item) => accessiblePages.has(item.id)),
+    }))
+    .filter((section) => section.items.length > 0)
+    // Pagina's die de beheerder op deze site niet heeft aangezet.
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => !isPageHidden(pagePathFor(item.id))),
     }))
     .filter((section) => section.items.length > 0)
     // Y-next fase 1: pagina's die nog niet geactiveerd zijn (zie

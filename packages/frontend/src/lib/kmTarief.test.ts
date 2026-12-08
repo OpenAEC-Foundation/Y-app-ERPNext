@@ -20,7 +20,7 @@ function installFetchMock(
       globalThis.fetch = original;
       // fetchDocument cachet per (instance, url) — anders lekt het ene
       // testantwoord in het volgende.
-      invalidateCache("Y Next Setting");
+      invalidateCache("Instelling");
     },
   };
 }
@@ -43,7 +43,7 @@ test("parseKmTarief: onbruikbare waarde valt terug op de default, nooit op 0", (
   assert.equal(parseKmTarief(null), DEFAULT_KM_TARIEF);
 });
 
-test("fetchKmTarief: leest de waarde uit Y Next Setting, en valt zonder record terug op de default", async () => {
+test("fetchKmTarief: leest de waarde uit Instelling, en valt zonder record terug op de default", async () => {
   // Eén test voor beide gevallen, want `fetchDocument` dedupliceert requests
   // op dezelfde URL nog 100 ms ná afloop (zie erpnext.ts). Twee losse tests
   // zouden binnen dat venster dezelfde promise delen en elkaars antwoord zien.
@@ -53,11 +53,11 @@ test("fetchKmTarief: leest de waarde uit Y Next Setting, en valt zonder record t
     : { status: 404, body: { exc_type: "DoesNotExistError" } }));
   try {
     assert.equal(await fetchKmTarief(), 0.28);
-    assert.match(mock.calls[0].url, /Y Next Setting\/km-tarief/);
+    assert.match(mock.calls[0].url, /Instelling\/km-tarief/);
 
     // Cache + dedup-venster laten verlopen, dan het "nog niet geprovisioneerd
     // / geen leesrecht"-geval: boeken moet blijven werken.
-    invalidateCache("Y Next Setting");
+    invalidateCache("Instelling");
     await new Promise((resolve) => setTimeout(resolve, 150));
     bestaat = false;
     assert.equal(await fetchKmTarief(), DEFAULT_KM_TARIEF);
@@ -79,7 +79,7 @@ test("saveKmTarief: een geslaagde PUT meldt 'saved'", async () => {
 });
 
 test("saveKmTarief: zonder schrijfrecht meldt hij 'forbidden' — de UI mag geen 'opgeslagen' tonen", async () => {
-  // `Y Next Setting` is System-Manager-only voor schrijven; een medewerker
+  // `Instelling` is System-Manager-only voor schrijven; een medewerker
   // krijgt hier een 403, en er is bewust geen lokale terugval (een tarief dat
   // alleen op één apparaat geldt zou tot verschillende bedragen leiden).
   const mock = installFetchMock(() => ({ status: 403, body: { exc_type: "PermissionError" } }));

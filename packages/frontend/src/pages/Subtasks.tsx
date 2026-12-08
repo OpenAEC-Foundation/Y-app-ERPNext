@@ -171,7 +171,7 @@ export default function Subtasks() {
     return Array.from(taskProjectIds).sort().map(id => ({
       name: id,
       project_name: projectNameMap.get(id) || id,
-      status: "Open", percent_complete: 0, expected_start_date: "", expected_end_date: "", company: "", custom_address: "",
+      status: "Open", percent_complete: 0, expected_start_date: "", expected_end_date: "", company: "", xyz_adres: "",
     }));
   }, [tasks, projects, projectNameMap]);
 

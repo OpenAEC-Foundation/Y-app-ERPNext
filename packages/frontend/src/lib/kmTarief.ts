@@ -1,7 +1,7 @@
 /**
  * Het kilometertarief — één gedeelde instelling voor de hele organisatie.
  *
- * Opgeslagen als rij in het bestaande sleutel/waarde-doctype `Y Next Setting`
+ * Opgeslagen als rij in het bestaande sleutel/waarde-doctype `Instelling`
  * onder de sleutel `km-tarief` (aangemaakt door
  * `scripts/provision-y-next.mjs`, default € 0,23 — de gangbare onbelaste
  * kilometervergoeding). Schrijven op dat doctype is **System-Manager-only**,
@@ -17,7 +17,7 @@
 
 import { fetchDocument, updateDocument, createDocument, ApiError } from "./erpnext.ts";
 
-const SETTING_DOCTYPE = "Y Next Setting";
+const SETTING_DOCTYPE = "Instelling";
 /** Moet gelijk blijven aan `KM_TARIEF_SETTING_KEY` in het provisioningscript. */
 export const KM_TARIEF_SETTING_KEY = "km-tarief";
 /** Moet gelijk blijven aan `DEFAULT_KM_TARIEF` in het provisioningscript. */

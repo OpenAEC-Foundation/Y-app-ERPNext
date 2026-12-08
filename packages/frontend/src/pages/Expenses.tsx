@@ -24,7 +24,7 @@ import { DEFAULT_KM_TARIEF, fetchKmTarief, saveKmTarief } from "../lib/kmTarief"
 /**
  * Kilometers & onkosten.
  *
- * Draait op Y-next' eigen doctypes `Y Km Registratie` en `Y Onkosten` — zie
+ * Draait op Y-next' eigen doctypes `Kilometerregistratie` en `Onkosten` — zie
  * `lib/declaraties.ts` voor waarom dat geen HRMS `Travel Request` /
  * `Expense Claim` meer is.
  *
@@ -1043,7 +1043,7 @@ function GoedkeurenView() {
 /**
  * Het kilometertarief. Klein blok bovenaan het werkgeverstabblad, want dat is
  * de enige plek waar de instelling betekenis heeft. Schrijven kan alleen als
- * System Manager (`Y Next Setting`); lukt dat niet, dan zegt de melding dat —
+ * System Manager (`Instelling`); lukt dat niet, dan zegt de melding dat —
  * niet "opgeslagen".
  */
 function KmTariefInstelling() {

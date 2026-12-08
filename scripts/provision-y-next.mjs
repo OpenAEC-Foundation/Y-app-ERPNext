@@ -10,10 +10,10 @@
  * Vijf fasen, alle idempotent:
  *
  * 1. **DocTypes** — maakt de custom DocTypes aan die Y-next nodig heeft:
- *    `Y Meeting Note` (vergadernotities), `Y Next Setting` (generieke
+ *    `Vergaderverslag` (vergaderverslagen), `Instelling` (generieke
  *    sleutel/waarde-opslag, o.a. voor extensies en het kilometertarief),
- *    `Y Onkostensoort` (stamtabel) en de twee declaratie-doctypes
- *    `Y Km Registratie` en `Y Onkosten`. Bestaat een DocType al, dan gebeurt
+ *    `Onkostensoort` (stamtabel) en de twee declaratie-doctypes
+ *    `Kilometerregistratie` en `Onkosten`. Bestaat een DocType al, dan gebeurt
  *    er niets.
  * 2. **Velden** — maakt de velden aan die Y-next aan standaarddoctypes
  *    toevoegt (zie `ensureCustomFields`). Een veld dat al bestaat blijft
@@ -45,7 +45,7 @@
  */
 import { fileURLToPath } from "node:url";
 import { resolve as resolvePath } from "node:path";
-import { readAppDoctype, readSetup, toCustomDoctype } from "./lib/app-definities.mjs";
+import { readAppDoctype, readLaag, readSetup, toCustomDoctype } from "./lib/app-definities.mjs";
 
 /** Redigeert eventuele Authorization/token-fragmenten uit een string vóór logging. */
 function redact(text) {
@@ -89,15 +89,24 @@ export function requiredEnv(env) {
  */
 
 /**
- * De definitie voor "Y Meeting Note" (vergadernotities).
+ * De definitie voor "Vergaderverslag" (vergaderverslagen).
  * @returns {object}
  */
 export function buildMeetingNoteDoctype() {
-  return toCustomDoctype(readAppDoctype("y_meeting_note"));
+  return toCustomDoctype(readAppDoctype("vergaderverslag"));
 }
 
 /**
- * De definitie voor "Y Next Setting" (generieke sleutel/waarde-opslag).
+ * De kindtabellen van een vergaderverslag: deelnemers en actiepunten. Ze
+ * moeten bestaan vóór het verslag, want dat heeft er Table-velden naar.
+ * @returns {object[]}
+ */
+export function buildMeetingNoteChildDoctypes() {
+  return ["vergaderdeelnemer", "vergaderactiepunt"].map((folder) => toCustomDoctype(readAppDoctype(folder)));
+}
+
+/**
+ * De definitie voor "Instelling" (generieke sleutel/waarde-opslag).
  *
  * Over de rechten in die definitie:
  *
@@ -115,7 +124,7 @@ export function buildMeetingNoteDoctype() {
  * @returns {object}
  */
 export function buildSettingDoctype() {
-  return toCustomDoctype(readAppDoctype("y_next_setting"));
+  return toCustomDoctype(readAppDoctype("instelling"));
 }
 
 /* ──────────────── Kilometers & onkosten (eigen doctypes) ────────────────
@@ -159,7 +168,7 @@ export function buildSettingDoctype() {
  */
 
 /**
- * De definitie voor "Y Km Registratie" (één rit).
+ * De definitie voor "Kilometerregistratie" (één rit).
  *
  * `bedrag` is `read_only` omdat de client het uitrekent
  * (`kilometers × (retour ? 2 : 1) × tarief_per_km`); `read_only` is in Frappe
@@ -169,32 +178,32 @@ export function buildSettingDoctype() {
  * @returns {object}
  */
 export function buildKmRegistratieDoctype() {
-  return toCustomDoctype(readAppDoctype("y_km_registratie"));
+  return toCustomDoctype(readAppDoctype("kilometerregistratie"));
 }
 
 /**
- * De definitie voor "Y Onkosten" (één bon).
+ * De definitie voor "Onkosten" (één bon).
  *
  * Het bonnetje zelf is géén eigen veld: het hangt als gewone ERPNext-bijlage
- * aan het document (`File` met `attached_to_doctype: "Y Onkosten"`), zodat
+ * aan het document (`File` met `attached_to_doctype: "Onkosten"`), zodat
  * meerdere bijlagen, de bestaande uploadroute en de ERPNext-bestandsrechten
  * vanzelf meekomen.
  * @returns {object}
  */
 export function buildOnkostenDoctype() {
-  return toCustomDoctype(readAppDoctype("y_onkosten"));
+  return toCustomDoctype(readAppDoctype("onkosten"));
 }
 
 /**
- * De definitie voor "Y Onkostensoort" (stamtabel).
+ * De definitie voor "Onkostensoort" (stamtabel).
  *
  * `autoname: field:soort_naam` maakt de naam gelijk aan de soort zelf, zodat
- * `Y Onkosten.soort` leesbaar is zonder join. De medewerkersrollen krijgen
+ * `Onkosten.soort` leesbaar is zonder join. De medewerkersrollen krijgen
  * alleen leesrecht — de soortenlijst is werkgeversbeheer.
  * @returns {object}
  */
 export function buildOnkostensoortDoctype() {
-  return toCustomDoctype(readAppDoctype("y_onkostensoort"));
+  return toCustomDoctype(readAppDoctype("onkostensoort"));
 }
 
 /**
@@ -226,6 +235,40 @@ async function safeFetch(url, options) {
  * @param {object} definition — moet een `name` bevatten
  * @returns {Promise<"created" | "existing">}
  */
+/**
+ * De drie doctypes van de brainstorm: ideeën, hun checklist (kindtabel) en de
+ * gedeelde labellijst. De kindtabel staat vooraan, want het idee heeft er een
+ * Table-veld naar. De standaardlabels zet de pagina zelf neer zodra de lijst
+ * leeg is, niet dit script: wie een label weghaalt, wil het niet bij de
+ * volgende provisionering terugzien.
+ * @returns {object[]}
+ */
+export function buildBrainstormDoctypes() {
+  return ["brainstorm_punt", "brainstorm_label", "brainstorm_idee"].map((folder) => toCustomDoctype(readAppDoctype(folder)));
+}
+
+/**
+ * De drie doctypes van de werkplekindeling: personen, werkplekken (met een
+ * link naar hun vaste persoon) en boekingen per dag. De personen staan
+ * vooraan, want de andere twee linken ernaar en Frappe weigert een Link naar
+ * een doctype dat nog niet bestaat.
+ * @returns {object[]}
+ */
+export function buildWerkplekDoctypes() {
+  return ["flexplek_persoon", "flexplek", "flexplekboeking"].map((folder) => toCustomDoctype(readAppDoctype(folder)));
+}
+
+/**
+ * De apps van het ecosysteem: per app wie productmanager en eindverantwoordelijke
+ * is, wie eraan werkt (kindtabel) en in welk project de taken staan. Na de
+ * werkplekdoctypes, want de mensen komen uit `Flexplek Persoon`; de
+ * kindtabel staat vooraan.
+ * @returns {object[]}
+ */
+export function buildAppDoctypes() {
+  return ["ecosysteemapp_lid", "ecosysteemapp"].map((folder) => toCustomDoctype(readAppDoctype(folder)));
+}
+
 async function ensureDoctype(baseUrl, token, definition) {
   const authHeader = `token ${token}`;
   const name = definition.name;
@@ -276,9 +319,9 @@ async function getStandardFieldnames(baseUrl, token, doctype) {
 }
 
 /**
- * Maakt de velden aan die Y-next aan standaarddoctypes toevoegt. De lijst
- * staat in `frappe-app/y_next/setup/custom_fields.json`; de app past
- * dezelfde lijst toe bij haar installatie.
+ * Maakt de velden aan die het scherm van Y op standaarddoctypes nodig heeft.
+ * De lijst staat in de laag van XYZ (`data/laag.json`, onderdeel
+ * "scherm_y"); XYZ zet dezelfde velden bij zijn installatie.
  *
  * Idempotent, en voorzichtig met wat er al is:
  *
@@ -292,7 +335,7 @@ async function getStandardFieldnames(baseUrl, token, doctype) {
  * @param {{ baseUrl: string, token: string, definitions?: Record<string, object[]> }} params
  * @returns {Promise<{ created: string[], existing: string[], skipped: string[] }>}
  */
-export async function ensureCustomFields({ baseUrl, token, definitions = readSetup("custom_fields.json") }) {
+export async function ensureCustomFields({ baseUrl, token, definitions = readLaag("scherm_y") }) {
   const authHeader = `token ${token}`;
   const resource = `${baseUrl}/api/resource/${encodeURIComponent("Custom Field")}`;
   const created = [];
@@ -625,19 +668,19 @@ export const DEFAULT_NAMING_SERIES_DOCTYPES = [
   // `format:YKM-{YYYY}-{#####}` / `format:YON-{YYYY}-{#####}`, en Frappe's
   // `_format_autoname` parseert elk `{…}`-blok apart. De teller-placeholder
   // komt daardoor in `tabSeries` terecht onder de **lege** sleutel — één
-  // gedeelde, altijd oplopende teller (die `Y Meeting Note` al gebruikt).
+  // gedeelde, altijd oplopende teller (die `Vergaderverslag` al gebruikt).
   // Zo'n teller kán niet achterlopen op bestaande documenten en dus ook niet
   // vastlopen; er valt hier niets te herstellen. Ze staan bewust wél in de
   // lijst zodat de fase ze automatisch meepakt als het naamschema ooit naar
   // een `naming_series`-veld verhuist.
-  "Y Km Registratie",
-  "Y Onkosten",
+  "Kilometerregistratie",
+  "Onkosten",
 ];
 
 /* ─────────────────────────── Stamgegevens ─────────────────────────────── */
 
 /**
- * De sleutel waaronder het kilometertarief in `Y Next Setting` staat, en de
+ * De sleutel waaronder het kilometertarief in `Instelling` staat, en de
  * waarde waarmee een verse site begint. Gedeeld met de frontend
  * (`packages/frontend/src/lib/kmTarief.ts`) — verandert er hier iets, dan
  * hoort het daar mee te veranderen.
@@ -664,13 +707,13 @@ export const DEFAULT_KM_TARIEF = 0.23;
  * weg wanneer de bron ontbreekt. Deze fase is er om het CRM compleet te maken,
  * niet om de functie te laten werken.
  *
- * Daarnaast de **onkostensoorten** (`Y Onkostensoort`): de keuzelijst van het
+ * Daarnaast de **onkostensoorten** (`Onkostensoort`): de keuzelijst van het
  * onkostenscherm. Een eigen stamtabel in plaats van ERPNext' `Expense Claim
  * Type`, omdat dat doctype uit **HRMS** komt en Y-next zonder die app moet
  * werken. `autoname: field:soort_naam`, dus de `name` wordt de waarde zelf.
  *
  * En het **kilometertarief**: één rij in de sleutel/waarde-opslag
- * `Y Next Setting`, zodat de werkgever hem in Y-next kan wijzigen (schrijven
+ * `Instelling`, zodat de werkgever hem in Y-next kan wijzigen (schrijven
  * op dat doctype is System-Manager-only — precies de bedoeling: een medewerker
  * mag zijn eigen vergoeding niet ophogen). `€ 0,23` is de gangbare onbelaste
  * kilometervergoeding. Het record wordt alléén aangemaakt als het nog niet
@@ -1011,20 +1054,24 @@ export async function ensureNamingSeries({ baseUrl, token, doctypes = DEFAULT_NA
  * bewust: een rechten-, stam- of teller-regel kan over een net
  * aangemaakte/gecontroleerde doctype gaan.
  *
- * Binnen de doctype-fase is de volgorde óók bewust: `Y Onkostensoort` moet
- * bestaan vóór `Y Onkosten`, want dat laatste heeft er een Link-veld naar; en
- * `Y Next Setting` vóór de stamgegevens, want het kilometertarief is een rij
+ * Binnen de doctype-fase is de volgorde óók bewust: `Onkostensoort` moet
+ * bestaan vóór `Onkosten`, want dat laatste heeft er een Link-veld naar; en
+ * `Instelling` vóór de stamgegevens, want het kilometertarief is een rij
  * in dat doctype.
  * @param {{ baseUrl: string, token: string }} params
  * @returns {Promise<{ created: string[], existing: string[], permissions: { added: string[], updated: string[], unchanged: string[], skipped: string[] }, masterRecords: { created: string[], existing: string[], skipped: string[] }, namingSeries: { updated: object[], unchanged: object[], skipped: object[] } }>}
  */
 export async function provision({ baseUrl, token }) {
   const definitions = [
+    ...buildMeetingNoteChildDoctypes(),
     buildMeetingNoteDoctype(),
     buildSettingDoctype(),
     buildOnkostensoortDoctype(),
     buildKmRegistratieDoctype(),
     buildOnkostenDoctype(),
+    ...buildBrainstormDoctypes(),
+    ...buildWerkplekDoctypes(),
+    ...buildAppDoctypes(),
   ];
   const created = [];
   const existing = [];

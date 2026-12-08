@@ -14,7 +14,7 @@ import { NasSettingsSection } from "../components/NasSettingsSection";
 import { getActiveInstance, getActiveInstanceId, getActiveCompany } from "../lib/instances";
 import { getErpNextLinkUrl } from "../lib/erpnext";
 import { getModuleConfig, setModuleConfig, type ModuleConfig, SIDEBAR_MODULES } from "../lib/modules";
-import { isFeatureEnabled, isPageEnabled } from "../lib/capabilities";
+import { isFeatureEnabled, isPageEnabled, isPageHidden } from "../lib/capabilities";
 import ComingSoon from "../components/ComingSoon";
 
 import { APP_VERSION, APP_NAME } from "../lib/version";
@@ -67,7 +67,7 @@ function isSettingsTabEnabled(tab: SettingsTab): boolean {
     // /api/instances/<id>/mail-accounts + /api/mail/folders
     case "email-accounts":
       return isFeatureEnabled("webmail");
-    // Geïnstalleerde extensies leven op ERPNext-DocType "Y Next Setting"
+    // Geïnstalleerde extensies leven op ERPNext-DocType "Instelling"
     // (resource-CRUD, geen Express-endpoint meer) — zie extensions/remote.ts.
     case "extensions":
       return isFeatureEnabled("extensions");
@@ -1339,7 +1339,7 @@ function ModulesPanel() {
                 {/* Individual items */}
                 {isExpanded && (
                   <div className="bg-slate-50/50 border-t border-slate-100">
-                    {mod.items.map((item) => {
+                    {mod.items.filter((item) => !isPageHidden(`/${item.id}`)).map((item) => {
                       const locked = alwaysVisible.has(item.id);
                       const itemOn = locked || (sectionOn && config.items[item.id] !== false);
                       const disabled = locked || (!sectionOn && mod.sectionToggleable);
@@ -1744,7 +1744,7 @@ function InvoiceEmailSettingsPanel() {
  *      any remotes whose id isn't in the catalog (legacy or ad-hoc installs).
  *
  * Installed extensions live under the `remote-extensions` setting_key on
- * the ERPNext DocType `Y Next Setting` (resource-CRUD, see
+ * the ERPNext DocType `Instelling` (resource-CRUD, see
  * `extensions/remote.ts` — no Express server involved). */
 function ExtensionsPanel({ instanceId }: { instanceId: string }) {
   const { t } = useTranslation();
@@ -1783,7 +1783,7 @@ function ExtensionsPanel({ instanceId }: { instanceId: string }) {
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      // `Y Next Setting` is System Manager-only for write/create (see
+      // `Instelling` is System Manager-only for write/create (see
       // scripts/provision-y-next.mjs) — a non-admin viewer gets a 403 here.
       // Roll back the optimistic update and surface it instead of failing
       // silently, which would otherwise show an "installed" state that
