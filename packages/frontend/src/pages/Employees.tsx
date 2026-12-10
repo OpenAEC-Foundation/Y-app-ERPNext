@@ -630,7 +630,7 @@ export default function Employees() {
       const year = new Date().getFullYear();
       const [hourRows, appsList] = await Promise.all([
         // Uren op REGELNIVEAU. Met `total_hours` per sheet + de week van
-        // `start_date` zou een jaar-urenstaat (zie lib/year-timesheet.ts)
+        // `start_date` zou een jaar-urenstaat (zie lib/week-timesheet.ts)
         // integraal in week 1/2 landen en het overurensaldo onbruikbaar maken.
         // Eén gedeelde fetch voor het hele jaar — zie lib/timesheet-hours.ts.
         fetchTimesheetHourRows(

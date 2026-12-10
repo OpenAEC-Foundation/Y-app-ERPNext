@@ -2131,7 +2131,7 @@ export default function Agenda() {
       if (erpSources.timesheets) {
         // Eén agenda-item per medewerker per DAG, uit de geboekte regels —
         // niet één item per Timesheet. Sinds de urenstaat per jaar loopt
-        // (lib/year-timesheet.ts) zou een sheet-item één blok van twaalf
+        // (lib/week-timesheet.ts) zou een sheet-item één blok van twaalf
         // maanden zijn, en het oude filter op `start_date` binnen het bereik
         // liet hem buiten januari zelfs helemaal weg. Eén gedeelde fetch voor
         // het hele zichtbare bereik, geen call per dag.

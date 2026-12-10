@@ -1,59 +1,47 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  YEAR_SHEET_TITLE_PREFIX,
-  adoptableSheetFilters,
   bookTimeLog,
-  bookingYear,
+  bookingWeek,
   buildAppendPayload,
   buildCreatePayload,
   duplicateNameHint,
   isDuplicateNameError,
   normalizeExistingTimeLogs,
-  resolveYearTimesheet,
-  yearSheetFilters,
-  yearSheetTitle,
+  resolveWeekTimesheet,
+  weekEnd,
+  weekSheetFilters,
   type BookDeps,
   type FetchListFn,
-} from "./year-timesheet.ts";
+} from "./week-timesheet.ts";
 
-/* ─── jaar-bepaling ─── */
+/* ─── week-bepaling ─── */
 
-test("bookingYear: leest het jaar uit een ISO-datum", () => {
-  assert.equal(bookingYear("2026-08-26"), 2026);
-  assert.equal(bookingYear("2025-12-31"), 2025);
+test("bookingWeek: geeft de maandag, ook op zondag en met tijd erachter", () => {
+  assert.equal(bookingWeek("2026-12-07"), "2026-12-07");
+  assert.equal(bookingWeek("2026-12-10 09:00:00"), "2026-12-07");
+  assert.equal(bookingWeek("2026-12-13"), "2026-12-07");
+  assert.equal(bookingWeek("2026-12-14"), "2026-12-14");
 });
 
-test("bookingYear: 1 januari blijft in hetzelfde jaar (geen Date-timezone-shift)", () => {
-  // Via `new Date("2026-01-01")` zou een machine met negatieve UTC-offset
-  // 2025 opleveren — precies de boeking die dan in de verkeerde jaarstaat valt.
-  assert.equal(bookingYear("2026-01-01"), 2026);
+test("bookingWeek: een week over de jaarwisseling is één week", () => {
+  assert.equal(bookingWeek("2026-12-31"), "2026-12-28");
+  assert.equal(bookingWeek("2027-01-02"), "2026-12-28");
+  assert.equal(weekEnd("2026-12-28"), "2027-01-03");
 });
 
-test("bookingYear: accepteert een datum met tijd erachter", () => {
-  assert.equal(bookingYear("2026-03-04 09:00:00"), 2026);
-});
-
-test("bookingYear: weigert onbruikbare invoer", () => {
-  for (const bad of ["", "vandaag", "26-08-2026", "2026-13-01", "2026-08-00", null, undefined, 20260826]) {
-    assert.equal(bookingYear(bad as unknown as string), null, `verwacht null voor ${String(bad)}`);
+test("bookingWeek: weigert onbruikbare invoer", () => {
+  for (const bad of ["", "vandaag", "26-08-2026", "2026-13-01", "2026-08-00", "2026-02-30", null, undefined, 20260826]) {
+    assert.equal(bookingWeek(bad as unknown as string), null, `verwacht null voor ${String(bad)}`);
   }
 });
 
-/* ─── titel + filters ─── */
-
-test("yearSheetTitle: vaste, niet-vertaalde markering", () => {
-  assert.equal(yearSheetTitle(2026), "Urenstaat 2026");
-  assert.equal(YEAR_SHEET_TITLE_PREFIX, "Urenstaat");
-});
-
-test("yearSheetFilters: alleen concepten van deze medewerker, met titel én jaargrens", () => {
-  assert.deepEqual(yearSheetFilters("HR-EMP-00002", 2026), [
+test("weekSheetFilters: alleen concepten die helemaal binnen de week vallen", () => {
+  assert.deepEqual(weekSheetFilters("HR-EMP-00002", "2026-12-07"), [
     ["employee", "=", "HR-EMP-00002"],
     ["docstatus", "=", 0],
-    ["title", "=", "Urenstaat 2026"],
-    ["start_date", ">=", "2026-01-01"],
-    ["start_date", "<=", "2026-12-31"],
+    ["start_date", ">=", "2026-12-07"],
+    ["end_date", "<=", "2026-12-13"],
   ]);
 });
 
@@ -66,79 +54,32 @@ function mockFetchList(rows: Record<string, unknown>[], calls: unknown[][] = [])
   }) as unknown as FetchListFn;
 }
 
-/** fetchList-mock die per aanroep een ander resultaat teruggeeft (stap 1 vs. stap 2). */
-function mockFetchListSeq(results: Record<string, unknown>[][], calls: unknown[][] = []): FetchListFn {
-  let i = 0;
-  return (async (doctype: string, options: Record<string, unknown>) => {
-    calls.push([doctype, options]);
-    return results[i++] ?? [];
-  }) as unknown as FetchListFn;
-}
-
-test("resolveYearTimesheet: vindt de gemarkeerde jaarstaat en stopt dan (géén adoptie-call)", async () => {
+test("resolveWeekTimesheet: zoekt het concept van de week van de boekdatum", async () => {
   const calls: unknown[][] = [];
-  const name = await resolveYearTimesheet(
-    "HR-EMP-00002",
-    "2026-08-26",
-    mockFetchList([{ name: "TS-2026-00007" }], calls)
-  );
+  const name = await resolveWeekTimesheet("HR-EMP-00002", "2026-08-26", mockFetchList([{ name: "TS-2026-00007" }], calls));
   assert.equal(name, "TS-2026-00007");
   assert.equal(calls.length, 1);
-  const [doctype, options] = calls[0] as [string, Record<string, unknown>];
-  assert.equal(doctype, "Timesheet");
-  assert.deepEqual(options.filters, yearSheetFilters("HR-EMP-00002", 2026));
-  assert.deepEqual(options.fields, ["name"]);
-  assert.equal(options.limit_page_length, 1);
-  assert.equal(options.order_by, "start_date desc, modified desc");
-});
-
-test("resolveYearTimesheet: zonder markering adopteert hij een bestaande concept-staat van dat jaar", async () => {
-  const calls: unknown[][] = [];
-  const name = await resolveYearTimesheet(
-    "HR-EMP-00002",
-    "2026-08-26",
-    mockFetchListSeq([[], [{ name: "TS-2026-00011" }]], calls)
-  );
-  assert.equal(name, "TS-2026-00011", "een bestaande weekstaat wordt geadopteerd i.p.v. genegeerd");
-  assert.equal(calls.length, 2);
-  assert.deepEqual((calls[1] as [string, Record<string, unknown>])[1].filters, adoptableSheetFilters("HR-EMP-00002", 2026));
-});
-
-test("adoptableSheetFilters: geen titel-eis, wel employee + concept + jaargrens", () => {
-  assert.deepEqual(adoptableSheetFilters("HR-EMP-00002", 2026), [
-    ["employee", "=", "HR-EMP-00002"],
-    ["docstatus", "=", 0],
-    ["start_date", ">=", "2026-01-01"],
-    ["start_date", "<=", "2026-12-31"],
-  ]);
-});
-
-test("resolveYearTimesheet: niets te adopteren → null (aanroeper maakt er een aan)", async () => {
-  const calls: unknown[][] = [];
-  assert.equal(await resolveYearTimesheet("HR-EMP-00002", "2026-08-26", mockFetchList([], calls)), null);
-  assert.equal(calls.length, 2, "beide stappen zijn geprobeerd");
-});
-
-test("resolveYearTimesheet: een boeking in een ander jaar zoekt de sheet van dát jaar", async () => {
-  const calls: unknown[][] = [];
-  await resolveYearTimesheet("HR-EMP-00002", "2025-11-03", mockFetchList([], calls));
   const options = (calls[0] as [string, Record<string, unknown>])[1];
-  assert.deepEqual(options.filters, yearSheetFilters("HR-EMP-00002", 2025));
+  assert.deepEqual(options.filters, weekSheetFilters("HR-EMP-00002", "2026-08-24"));
 });
 
-test("resolveYearTimesheet: lege medewerker of onbruikbare datum doet géén request", async () => {
+test("resolveWeekTimesheet: niets gevonden → null (aanroeper maakt er een aan)", async () => {
+  assert.equal(await resolveWeekTimesheet("HR-EMP-00002", "2026-08-26", mockFetchList([])), null);
+});
+
+test("resolveWeekTimesheet: lege medewerker of onbruikbare datum doet géén request", async () => {
   const calls: unknown[][] = [];
   const fetchList = mockFetchList([{ name: "TS-X" }], calls);
-  assert.equal(await resolveYearTimesheet("", "2026-08-26", fetchList), null);
-  assert.equal(await resolveYearTimesheet("HR-EMP-00002", "onzin", fetchList), null);
+  assert.equal(await resolveWeekTimesheet("", "2026-08-26", fetchList), null);
+  assert.equal(await resolveWeekTimesheet("HR-EMP-00002", "onzin", fetchList), null);
   assert.equal(calls.length, 0);
 });
 
-test("resolveYearTimesheet: een falende lookup blokkeert de boeking niet", async () => {
+test("resolveWeekTimesheet: een falende lookup blokkeert de boeking niet", async () => {
   const failing = (async () => {
     throw new Error("ERPNext API error: 500");
   }) as unknown as FetchListFn;
-  assert.equal(await resolveYearTimesheet("HR-EMP-00002", "2026-08-26", failing), null);
+  assert.equal(await resolveWeekTimesheet("HR-EMP-00002", "2026-08-26", failing), null);
 });
 
 /* ─── payloads ─── */
@@ -192,36 +133,34 @@ test("normalizeExistingTimeLogs: verdraagt een ontbrekende of lege tabel", () =>
   assert.deepEqual(normalizeExistingTimeLogs([], "TS-1"), []);
 });
 
-test("buildAppendPayload: nieuwe regel komt achter de bestaande, mét de jaartitel", () => {
+test("buildAppendPayload: nieuwe regel komt achter de bestaande, mét de weektitel", () => {
   const newLog = { activity_type: "Execution", from_time: "2026-06-01 09:00:00", to_time: "2026-06-01 11:00:00", hours: 2 };
-  const payload = buildAppendPayload([LOG_A], "TS-2026-00007", newLog, 2026);
+  const payload = buildAppendPayload([LOG_A], "TS-2026-00007", newLog, "2026-06-01");
   assert.equal(payload.time_logs.length, 2);
   assert.equal(payload.time_logs[0].name, "row-a");
   assert.equal(payload.time_logs[1], newLog);
-  // De titel gaat altijd mee: zo is een geadopteerde weekstaat na één boeking
-  // gemarkeerd en vindt de resolve hem de volgende keer meteen.
-  assert.equal(payload.title, "Urenstaat 2026");
+  assert.equal(payload.title, "Urenstaat week van 2026-06-01");
   // start_date/end_date zijn read-only en worden door ERPNext zelf afgeleid.
   assert.deepEqual(Object.keys(payload).sort(), ["time_logs", "title"]);
 });
 
-test("buildCreatePayload: zet de jaartitel en stuurt company alleen als die bekend is", () => {
+test("buildCreatePayload: zet de weektitel en stuurt company alleen als die bekend is", () => {
   const newLog = { hours: 1 };
-  assert.deepEqual(buildCreatePayload({ employee: "HR-EMP-00002", company: "OpenAEC Studio BV", year: 2026, newLog }), {
+  assert.deepEqual(buildCreatePayload({ employee: "HR-EMP-00002", company: "OpenAEC Studio BV", week: "2026-08-24", newLog }), {
     employee: "HR-EMP-00002",
-    title: "Urenstaat 2026",
+    title: "Urenstaat week van 2026-08-24",
     time_logs: [newLog],
     company: "OpenAEC Studio BV",
   });
-  assert.deepEqual(buildCreatePayload({ employee: "HR-EMP-00002", year: 2026, newLog }), {
+  assert.deepEqual(buildCreatePayload({ employee: "HR-EMP-00002", week: "2026-08-24", newLog }), {
     employee: "HR-EMP-00002",
-    title: "Urenstaat 2026",
+    title: "Urenstaat week van 2026-08-24",
     time_logs: [newLog],
   });
 });
 
 test("buildCreatePayload: stuurt nooit start_date/end_date mee (read-only in ERPNext)", () => {
-  const payload = buildCreatePayload({ employee: "HR-EMP-00002", year: 2026, newLog: { hours: 1 } });
+  const payload = buildCreatePayload({ employee: "HR-EMP-00002", week: "2026-08-24", newLog: { hours: 1 } });
   assert.equal("start_date" in payload, false);
   assert.equal("end_date" in payload, false);
 });
@@ -293,7 +232,7 @@ function mockBookDeps(opts: {
 
 const NEW_LOG = { from_time: "2026-08-26 09:00:00", to_time: "2026-08-26 10:00:00", hours: 1 };
 
-test("bookTimeLog: bestaande jaarstaat → append, geen create", async () => {
+test("bookTimeLog: bestaande weekstaat → append, geen create", async () => {
   const { deps, calls } = mockBookDeps({ lookups: [[{ name: "TS-2026-00301" }]], existingLogs: [LOG_A] });
   const res = await bookTimeLog({ employee: "HR-EMP-00002", date: "2026-08-26", newLog: NEW_LOG }, deps);
   assert.deepEqual(res, { name: "TS-2026-00301", created: false });
@@ -302,38 +241,30 @@ test("bookTimeLog: bestaande jaarstaat → append, geen create", async () => {
   const [name, payload] = calls.updated[0];
   assert.equal(name, "TS-2026-00301");
   assert.equal((payload.time_logs as unknown[]).length, 2);
-  assert.equal(payload.title, "Urenstaat 2026");
+  assert.equal(payload.title, "Urenstaat week van 2026-08-24");
 });
 
-test("bookTimeLog: geadopteerde weekstaat krijgt de jaartitel via de append", async () => {
-  const { deps, calls } = mockBookDeps({ lookups: [[], [{ name: "TS-2026-00011" }]] });
-  const res = await bookTimeLog({ employee: "HR-EMP-00002", date: "2026-08-26", newLog: NEW_LOG }, deps);
-  assert.deepEqual(res, { name: "TS-2026-00011", created: false });
-  assert.deepEqual(calls.created, [], "adoptie betekent nooit een nieuw document");
-  assert.equal(calls.updated[0][1].title, "Urenstaat 2026");
-});
-
-test("bookTimeLog: knownSheet van hetzelfde jaar bespaart de lookup", async () => {
+test("bookTimeLog: knownSheet van dezelfde week bespaart de lookup", async () => {
   const { deps, calls } = mockBookDeps({ lookups: [[{ name: "TS-ANDERS" }]] });
   const res = await bookTimeLog(
-    { employee: "HR-EMP-00002", date: "2026-08-26", newLog: NEW_LOG, knownSheet: { year: 2026, name: "TS-2026-00301" } },
+    { employee: "HR-EMP-00002", date: "2026-08-26", newLog: NEW_LOG, knownSheet: { week: "2026-08-24", name: "TS-2026-00301" } },
     deps
   );
   assert.equal(res.name, "TS-2026-00301");
   assert.equal(calls.list.length, 0);
 });
 
-test("bookTimeLog: knownSheet van een ánder jaar wordt genegeerd", async () => {
+test("bookTimeLog: knownSheet van een ándere week wordt genegeerd", async () => {
   const { deps, calls } = mockBookDeps({ lookups: [[{ name: "TS-2025-00099" }]] });
   const res = await bookTimeLog(
-    { employee: "HR-EMP-00002", date: "2025-11-03", newLog: NEW_LOG, knownSheet: { year: 2026, name: "TS-2026-00301" } },
+    { employee: "HR-EMP-00002", date: "2026-08-31", newLog: NEW_LOG, knownSheet: { week: "2026-08-24", name: "TS-2026-00301" } },
     deps
   );
   assert.equal(res.name, "TS-2025-00099");
   assert.equal(calls.list.length, 1);
 });
 
-test("bookTimeLog: niets te adopteren → create met de jaartitel", async () => {
+test("bookTimeLog: nog geen weekstaat → create met de weektitel", async () => {
   const { deps, calls } = mockBookDeps({ lookups: [[], []], createdName: "TS-2026-00301" });
   const res = await bookTimeLog(
     { employee: "HR-EMP-00002", company: "OpenAEC Studio BV", date: "2026-08-26", newLog: NEW_LOG },
@@ -343,16 +274,16 @@ test("bookTimeLog: niets te adopteren → create met de jaartitel", async () => 
   assert.deepEqual(calls.created[0], {
     employee: "HR-EMP-00002",
     company: "OpenAEC Studio BV",
-    title: "Urenstaat 2026",
+    title: "Urenstaat week van 2026-08-24",
     time_logs: [NEW_LOG],
   });
 });
 
-test("bookTimeLog: duplicaat bij create → één herpoging via adoptie, dan append", async () => {
+test("bookTimeLog: duplicaat bij create → één herpoging via een nieuwe lookup, dan append", async () => {
   // Scenario: parallelle boeking maakte net een sheet aan; de tweede lookup
   // vindt hem alsnog.
   const { deps, calls } = mockBookDeps({
-    lookups: [[], [], [{ name: "TS-2026-00301" }]],
+    lookups: [[], [{ name: "TS-2026-00301" }]],
     createError: new Error("Timesheet TS-2026-00012 already exists"),
   });
   const res = await bookTimeLog({ employee: "HR-EMP-00002", date: "2026-08-26", newLog: NEW_LOG }, deps);
@@ -361,11 +292,11 @@ test("bookTimeLog: duplicaat bij create → één herpoging via adoptie, dan app
   assert.equal(calls.updated.length, 1);
 });
 
-test("bookTimeLog: duplicaat zonder adopteerbare sheet → leesbare tellerfout, geen lus", async () => {
+test("bookTimeLog: duplicaat zonder bruikbare sheet → leesbare tellerfout, geen lus", async () => {
   // Dit is de teller-desync: blind opnieuw proberen heeft geen zin omdat
   // Frappe de tellerverhoging bij een mislukte insert terugdraait.
   const { deps, calls } = mockBookDeps({
-    lookups: [[], [], [], []],
+    lookups: [[], []],
     createError: new Error("Timesheet TS-2026-00012 already exists"),
   });
   await assert.rejects(
@@ -384,7 +315,7 @@ test("bookTimeLog: een niet-duplicaat-fout gaat ongemoeid door naar de aanroeper
     () => bookTimeLog({ employee: "HR-EMP-00002", date: "2026-08-26", newLog: NEW_LOG }, deps),
     /overlapping/
   );
-  assert.equal(calls.list.length, 2, "geen extra resolve-poging bij een gewone validatiefout");
+  assert.equal(calls.list.length, 1, "geen extra resolve-poging bij een gewone validatiefout");
 });
 
 test("bookTimeLog: lege medewerker of onbruikbare datum gooit vóór elke call", async () => {

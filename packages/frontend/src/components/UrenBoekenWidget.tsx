@@ -5,7 +5,8 @@ import { getActiveInstance, getActiveCompany, getActiveEmployee } from "../lib/i
 import { useSessionEmployeeId } from "../lib/useSessionEmployee";
 import { fetchActivityTypes, fetchEmployeeActivityType } from "../lib/activityTypes";
 import { cleanBookingError } from "../lib/booking-error";
-import { bookingYear, bookTimeLog, resolveYearTimesheet } from "../lib/year-timesheet";
+import { bookingWeek, bookTimeLog, resolveWeekTimesheet } from "../lib/week-timesheet";
+import { isStandaardFacturabel } from "../lib/facturabel";
 import { TimesheetDetailsTable } from "../pages/Timesheets";
 import type { TimesheetDetail as TSDetail, ProjectInfo } from "../lib/timesheetValidation";
 import {
@@ -52,8 +53,7 @@ function getWeekMonday(d: string): string {
 /**
  * Einde van de weekband waarop de week-tabel filtert.
  *
- * Sinds de urenstaat per jaar loopt kan één sheet regels uit het hele jaar
- * bevatten, dus de begrenzing tot "deze week" gebeurt op de regels zelf (op
+ * Oude urenstaten kunnen regels uit meerdere weken bevatten, dus de begrenzing tot "deze week" gebeurt op de regels zelf (op
  * `from_time`) in plaats van op de sheet-datums. Zondag i.p.v. zaterdag zodat
  * een zondagboeking niet stil buiten de band valt; de bestaande weekendregel
  * (weekendrijen alleen tonen als er uren op staan) blijft daaronder gelden.
@@ -117,12 +117,12 @@ export default function UrenBoekenWidget({
   const [weekEntries, setWeekEntries] = useState<TSDetail[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [loadingWeek, setLoadingWeek] = useState(false);
-  // De doorlopende urenstaat van deze medewerker voor het jaar van de
+  // De urenstaat van deze medewerker voor de week van de
   // boekdatum — het doel waar elke boeking als time_log aan wordt toegevoegd.
-  // Het jaar hoort bij de waarde: zonder dat zou een boeking die direct na een
-  // datumwissel naar een ánder jaar wordt ingediend nog op de sheet van het
-  // vorige jaar landen (de resolve-effect is dan nog niet klaar).
-  const [yearTimesheet, setYearTimesheet] = useState<{ year: number; name: string } | null>(null);
+  // De week hoort bij de waarde: zonder dat zou een boeking die direct na een
+  // datumwissel naar een ándere week wordt ingediend nog op de sheet van de
+  // vorige week landen (de resolve-effect is dan nog niet klaar).
+  const [weekTimesheet, setWeekTimesheet] = useState<{ week: string; name: string } | null>(null);
 
   // View mode (hide activity type + billable for employees)
   const [isEmployee, setIsEmployee] = useState(() => localStorage.getItem("view_mode") === "employee");
@@ -216,11 +216,14 @@ export default function UrenBoekenWidget({
     ).slice(0, 50);
   }, [sortedActiveProjects, projectSearch]);
 
-  // Auto-toggle billable based on project type (0000 = internal = not billable)
+  // Zonder klant is er niemand om aan te factureren: eigen projecten staan dan
+  // standaard op niet-facturabel. Alleen bij het kiezen van een project, zodat
+  // een verversing van de projectenlijst een eigen keuze niet terugdraait.
   useEffect(() => {
     if (project) {
-      setBillable(!project.startsWith("0000"));
+      setBillable(isStandaardFacturabel(project, projects.find((p) => p.name === project)));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project]);
 
   // Check if selected project is from a different company
@@ -331,16 +334,16 @@ export default function UrenBoekenWidget({
     ).then(setTasks).catch(() => setTasks([]));
   }, [project]);
 
-  // Zoek de doorlopende jaar-urenstaat van deze medewerker (zie
-  // lib/year-timesheet.ts voor het waarom en de herkenningsregels). `date`
-  // staat in de deps omdat het jaar eruit volgt: boeken op een datum in een
-  // ánder jaar moet naar (of naast) de urenstaat van dát jaar.
+  // Zoek de week-urenstaat van deze medewerker (zie
+  // lib/week-timesheet.ts voor het waarom en de herkenningsregels). `date`
+  // staat in de deps omdat de week eruit volgt: boeken op een datum in een
+  // andere week moet naar de urenstaat van die week.
   useEffect(() => {
     let cancelled = false;
-    const year = bookingYear(date);
-    if (!employee || year === null) { setYearTimesheet(null); return; }
-    resolveYearTimesheet(employee, date, fetchList).then((name) => {
-      if (!cancelled) setYearTimesheet(name ? { year, name } : null);
+    const week = bookingWeek(date);
+    if (!employee || week === null) { setWeekTimesheet(null); return; }
+    resolveWeekTimesheet(employee, date, fetchList).then((name) => {
+      if (!cancelled) setWeekTimesheet(name ? { week, name } : null);
     });
     return () => { cancelled = true; };
   }, [employee, date]);
@@ -357,11 +360,9 @@ export default function UrenBoekenWidget({
         fields: ["name"],
         filters: [
           ["employee", "=", employee],
-          // OVERLAP, geen "helemaal binnen de week". Een jaar-urenstaat loopt
-          // van januari tot december, dus een filter op `start_date` binnen
-          // deze week zou hem altijd missen en de tabel leeg laten. Deze band
-          // pakt zowel de jaarstaat als de oude week-sheets; de begrenzing tot
-          // déze week gebeurt hieronder per regel op `from_time`.
+          // OVERLAP, geen "helemaal binnen de week": een oude urenstaat kan
+          // meerdere weken beslaan. De begrenzing tot déze week gebeurt
+          // hieronder per regel op `from_time`.
           ["start_date", "<=", sunday],
           ["end_date", ">=", monday],
           ["docstatus", "!=", 2],
@@ -403,7 +404,7 @@ export default function UrenBoekenWidget({
         }
         // Filter out empty rows, rows outside this week, and weekend days
         // with no hours. De weekbegrenzing zit hier (en niet meer in het
-        // sheet-filter) omdat één jaar-urenstaat het hele jaar bevat.
+        // sheet-filter) omdat een oude urenstaat meerdere weken kan bevatten.
         const filtered = allDetails.filter(d => {
           if (!d.from_time || !d.hours) return false; // skip empty rows
           const logDate = d.from_time.split(" ")[0];
@@ -516,24 +517,24 @@ export default function UrenBoekenWidget({
         is_billable: billable ? 1 : 0,
       };
 
-      const year = bookingYear(date);
-      if (year === null) {
+      const week = bookingWeek(date);
+      if (week === null) {
         throw new Error(t("hours_widget.invalid_date", { defaultValue: "Kies een geldige boekdatum." }));
       }
 
-      // Het hele boekpad (jaarstaat zoeken → adopteren → anders aanmaken, met
-      // het duplicaat-vangnet) zit in lib/year-timesheet.ts, zodat het onder
+      // Het hele boekpad (weekstaat zoeken → adopteren → anders aanmaken, met
+      // het duplicaat-vangnet) zit in lib/week-timesheet.ts, zodat het onder
       // unit-tests kan. De widget houdt alleen de React-state over.
       const { name: tsName } = await bookTimeLog(
-        { employee, company, date, newLog: newTimeLog, knownSheet: yearTimesheet },
+        { employee, company, date, newLog: newTimeLog, knownSheet: weekTimesheet },
         { fetchList, fetchDocument, createDocument, updateDocument }
       );
 
-      // Zonder dit blijft `yearTimesheet` op de oude waarde staan (de deps
+      // Zonder dit blijft `weekTimesheet` op de oude waarde staan (de deps
       // [employee, date] wijzigen niet als je twee keer op dezelfde dag boekt),
-      // en zou de vólgende boeking een tweede jaarstaat aanmaken i.p.v. een
+      // en zou de vólgende boeking een tweede weekstaat aanmaken i.p.v. een
       // regel toe te voegen aan deze.
-      setYearTimesheet({ year, name: tsName });
+      setWeekTimesheet({ week, name: tsName });
 
       setSuccess(t("hours_widget.success_message", { tsName }));
       // Add new entry to weekEntries locally (no re-fetch needed)
@@ -823,9 +824,9 @@ export default function UrenBoekenWidget({
           <h3 className="font-semibold text-slate-800">{t("hours_widget.title")}</h3>
         )}
         <div className="ml-auto flex items-center gap-3 text-sm text-slate-500 min-w-0">
-          {yearTimesheet && (
-            <a href={`${getErpNextLinkUrl()}/timesheet/${yearTimesheet.name}`} target="_blank" rel="noopener noreferrer"
-              className="text-xs text-y-teal hover:underline font-mono truncate">{yearTimesheet.name}</a>
+          {weekTimesheet && (
+            <a href={`${getErpNextLinkUrl()}/timesheet/${weekTimesheet.name}`} target="_blank" rel="noopener noreferrer"
+              className="text-xs text-y-teal hover:underline font-mono truncate">{weekTimesheet.name}</a>
           )}
           {weekTotal > 0 && <span className="font-semibold shrink-0">{weekTotal.toFixed(2)}u</span>}
         </div>
