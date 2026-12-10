@@ -10,6 +10,10 @@ Older entries (v0.3.x and below) are in Dutch; newer entries are in English — 
 
 ## Unreleased
 
+### Uren
+- Een urenstaat per week in plaats van per jaar. De eerste boeking in een week maakt hem aan, zodat een week kan worden goedgekeurd zonder dat latere boekingen vastlopen. Oude urenstaten over meerdere weken worden niet meer aangevuld.
+- Uren op een project zonder klant, of op een eigen opensource-project, staan standaard op niet-facturabel.
+
 ## v0.42.0 — 2026-12-08
 
 ### Y-Next op het model van XYZ

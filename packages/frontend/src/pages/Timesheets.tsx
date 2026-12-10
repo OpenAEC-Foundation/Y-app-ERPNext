@@ -270,7 +270,7 @@ function BoekingenView({ viewMode }: { viewMode: ViewMode }) {
       // Build timesheet filters based on date range
       // OVERLAP met het datumbereik, niet "helemaal binnen het bereik".
       // Een urenstaat loopt sinds het jaarmodel van januari tot december
-      // (lib/year-timesheet.ts), dus `start_date >= from AND end_date <= to`
+      // (lib/week-timesheet.ts), dus `start_date >= from AND end_date <= to`
       // zou hem uit élk deel-bereik gooien en het overzicht leeg laten. Ook
       // voor de oude week-sheets is dit een correctie: een week die over een
       // maandgrens loopt viel voorheen uit de maandweergave. De begrenzing tot
