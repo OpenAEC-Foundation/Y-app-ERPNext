@@ -4,6 +4,7 @@ import {
 } from "../lib/erpnext";
 import { sendMail } from "../lib/mail-erpnext";
 import { getActiveInstanceId } from "../lib/instances";
+import { datumTijdNaarModel, datumTijdUitModel, heeftTijd, nuAlsInvoer } from "../lib/vergadertijd";
 import {
   FileText, Plus, Search, Calendar, Users, CheckSquare, Trash2, Edit3,
   X, ChevronDown, ChevronRight, Clock, Save, Copy, Send, Eye,
@@ -56,7 +57,7 @@ function createEmptyNote(): MeetingNote {
   return {
     id: generateId(),
     title: "",
-    date: new Date().toISOString().slice(0, 16),
+    date: nuAlsInvoer(),
     linkedType: "",
     linkedName: "",
     linkedLabel: "",
@@ -94,6 +95,8 @@ function formatDate(d: string): string {
 
 function formatDateTime(d: string): string {
   if (!d) return "";
+  // Zonder begintijd alleen de datum: geen "00:00" bij een verslag zonder tijd.
+  if (!heeftTijd(d)) return formatDate(d);
   try {
     return new Date(d).toLocaleDateString("nl-NL", {
       day: "numeric", month: "short", year: "numeric",
@@ -109,14 +112,13 @@ function formatDateTime(d: string): string {
  * Er is geen eigen server meer (`/api/meetings*` bestond alleen in de
  * Express-architectuur). Vergaderverslagen zijn nu een gewoon ERPNext-
  * document; alle velden hieronder komen 1-op-1 uit het provisioning-
- * script (scripts/provision-y-next.mjs): title, meeting_date, project,
+ * script (scripts/provision-y-next.mjs): title, meeting_date, begin, project,
  * participants, action_points, notes, linked_doctype, linked_name.
  *
- * Het DocType heeft geen apart tijd- of agenda-veld. Twee bewuste
- * versimpelingen om binnen dat vaste veldenschema te blijven:
- *  - `meeting_date` is een Date-veld (geen tijd) — de tijdcomponent uit de
- *    datetime-local-input wordt bij het opslaan afgekapt. Bij het inladen
- *    komt de tijd terug als 00:00.
+ *  - Datum en tijd staan in twee velden: `meeting_date` (Date) en `begin`
+ *    (Time). De datetime-local-input wordt bij het opslaan over die twee
+ *    verdeeld en bij het inladen weer samengevoegd (lib/vergadertijd.ts).
+ *    Een verslag met begintijd zet het model zelf in de agenda.
  *  - `agenda` en `content` (verslag) worden samen als JSON in het enkele
  *    `notes`-veld opgeslagen, net als `participants`/`action_points`.
  */
@@ -125,6 +127,7 @@ interface MeetingNoteDoc {
   name: string;
   title?: string;
   meeting_date?: string;
+  begin?: string | null;
   project?: string;
   participants?: string;
   action_points?: string;
@@ -139,7 +142,7 @@ interface MeetingNoteDoc {
 const MEETING_NOTE_DOCTYPE = "Vergaderverslag";
 
 const MEETING_FIELDS = [
-  "name", "title", "meeting_date", "project", "participants",
+  "name", "title", "meeting_date", "begin", "project", "participants",
   "action_points", "notes", "agenda_tekst", "linked_doctype", "linked_name",
   "creation", "modified",
 ];
@@ -203,7 +206,7 @@ function docToNote(doc: MeetingNoteDoc): MeetingNote {
   return {
     id: doc.name,
     title: doc.title || "",
-    date: doc.meeting_date ? `${doc.meeting_date}T00:00` : "",
+    date: datumTijdUitModel(doc.meeting_date, doc.begin),
     linkedType,
     linkedName,
     // Geen apart label-veld op het DocType — de docname is de beste
@@ -222,7 +225,7 @@ function noteToPayload(m: MeetingNote): Record<string, unknown> {
   const isProject = m.linkedType === "Project";
   return {
     title: m.title || "",
-    meeting_date: m.date ? m.date.slice(0, 10) : "",
+    ...datumTijdNaarModel(m.date),
     project: isProject ? m.linkedName : "",
     linked_doctype: !isProject && m.linkedType ? m.linkedType : "",
     linked_name: !isProject && m.linkedType ? m.linkedName : "",
@@ -236,7 +239,7 @@ async function apiGetMeetings(): Promise<MeetingNote[]> {
   const rows = await fetchList<MeetingNoteDoc>(MEETING_NOTE_DOCTYPE, {
     fields: MEETING_FIELDS,
     limit_page_length: 0,
-    order_by: "meeting_date desc",
+    order_by: "meeting_date desc, begin desc",
   });
   return rows.map(docToNote);
 }
@@ -585,7 +588,7 @@ export default function MeetingNotes() {
       ...JSON.parse(JSON.stringify(note)),
       id: generateId(),
       title: t("meeting_notes.copy_suffix", { title: note.title }),
-      date: new Date().toISOString().slice(0, 16),
+      date: nuAlsInvoer(),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       actionPoints: note.actionPoints.map((ap) => ({ ...ap, id: generateId(), status: "open" as const })),
