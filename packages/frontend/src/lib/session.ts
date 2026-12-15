@@ -10,6 +10,12 @@ export interface ERPNextSession {
   user: string;
   fullName: string;
   roles: string[];
+  /**
+   * Het e-mailadres van het ingelogde account. Meestal gelijk aan `user`,
+   * maar niet altijd: `Administrator` logt in onder een naam en heeft zijn
+   * adres in het User-document. Leeg als er geen adres bekend is.
+   */
+  email: string;
 }
 
 /** Thrown by loadSession() when there is no usable ERPNext session. */
@@ -47,6 +53,7 @@ interface PostbusScriptResponse {
 
 interface UserDocResponse {
   data?: {
+    email?: string;
     full_name?: string;
     roles?: UserRoleRow[];
     user_emails?: UserEmailRow[];
@@ -233,6 +240,8 @@ export async function loadSession(): Promise<ERPNextSession> {
 
   let fullName = user;
   let roles: string[] = [];
+  // De gebruikersnaam is het adres, behalve bij een account als Administrator.
+  let email = user.includes("@") ? user : "";
 
   try {
     const userRes = await fetch(`/api/resource/User/${encodeURIComponent(user)}`, {
@@ -242,6 +251,7 @@ export async function loadSession(): Promise<ERPNextSession> {
     if (userRes.ok) {
       const userBody = (await userRes.json().catch(() => null)) as UserDocResponse | null;
       fullName = userBody?.data?.full_name || user;
+      email = (userBody?.data?.email || "").trim() || email;
       roles = (userBody?.data?.roles ?? []).map((row) => row.role).filter(Boolean);
       // Meteen meenemen: hetzelfde document draagt de User Email-tabel, en de
       // mailmodule heeft die nodig om geen lege postbus te tonen.
@@ -258,7 +268,7 @@ export async function loadSession(): Promise<ERPNextSession> {
     // valid, so degrade to the bare username instead of failing the login.
   }
 
-  return { user, fullName, roles };
+  return { user, fullName, roles, email };
 }
 
 /** Frappe's standard login page, redirecting back to `returnTo` after auth. */

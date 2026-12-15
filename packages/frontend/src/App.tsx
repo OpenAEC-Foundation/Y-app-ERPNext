@@ -125,6 +125,7 @@ interface UserContext {
   username: string;
   fullName: string;
   roles: string[];
+  email: string;
 }
 
 function App() {
@@ -250,6 +251,7 @@ function App() {
     username: state.session.user,
     fullName: state.session.fullName,
     roles: state.session.roles,
+    email: state.session.email,
   };
 
   const shell = <AuthenticatedApp user={user} />;
@@ -513,6 +515,7 @@ function AuthenticatedApp({ user }: { user: UserContext }) {
               mobileOpen={mobileMenuOpen}
               onCloseMobile={() => setMobileMenuOpen(false)}
               userRoles={user.roles}
+              userEmail={user.email}
             />
           )}
           <div className="flex-1 flex flex-col min-h-0 min-w-0">
