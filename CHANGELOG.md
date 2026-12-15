@@ -10,6 +10,9 @@ Older entries (v0.3.x and below) are in Dutch; newer entries are in English — 
 
 ## Unreleased
 
+### Opgelost
+- Vergadernotities: de ingevulde tijd blijft staan. De tijd werd bij het opslaan weggegooid en kwam terug als 00:00; hij gaat nu naar het veld `begin` van het Vergaderverslag in XYZ. Een verslag zonder tijd toont alleen de datum, en een nieuw verslag begint op de plaatselijke tijd in plaats van UTC.
+
 ## v0.42.0 — 2026-12-08
 
 ### Y-Next op het model van XYZ
