@@ -32,6 +32,7 @@ import {
   listContacts,
   listMessages,
   markMessagesRead,
+  ongelezenBerichten,
   parseImageFromLink,
   previewOf,
   rowToMessage,
@@ -39,13 +40,14 @@ import {
   sendGroupMessage,
   sendMessage,
   sendReaction,
+  telbaarOngelezen,
   textToHtml,
   verwijderBerichten,
   verwijderKeuze,
   withUsableImageName,
   type ErpMessage,
 } from "./messages-erpnext.ts";
-import { sleutelUitLink } from "./berichten-reacties.ts";
+import { reactieQuery, sleutelUitLink } from "./berichten-reacties.ts";
 import { groepSleutel, groepUitLink, type Groep } from "./berichten-groepen.ts";
 
 const ME = "nino@3xz.co.nl";
@@ -1062,3 +1064,101 @@ test("rowToMessage: wie de groep verlaat, staat daarna niet meer in de groep", (
   assert.deepEqual(m.groep?.leden, [ME, "lara@3xz.co.nl"]);
   assert.equal(m.afzender, "joris@3xz.co.nl");
 });
+
+/* ─── De teller in de zijbalk ─── */
+
+test("telbaarOngelezen: telt precies wat het berichtenscherm telt", () => {
+  const rijen = [
+    row({ name: "NL-bericht" }),
+    // Een like die ongelezen is opgeslagen: staat in geen gesprek.
+    row({ name: "NL-like", link: sendReactionLink() }),
+    // Een andere melding over een gebruiker: geen bericht.
+    row({ name: "NL-anders", link: "/app/user/lara@3xz.co.nl" }),
+    // Je eigen kopie.
+    row({ name: "NL-eigen", owner: ME }),
+    // Al gelezen.
+    row({ name: "NL-gelezen", read: 1 }),
+    // Voor iemand anders.
+    row({ name: "NL-vreemd", for_user: "lara@3xz.co.nl" }),
+  ];
+  const telbaar = telbaarOngelezen(rijen, ME);
+  const alsBericht = rijen.map((r) => rowToMessage(r, ME)).filter((m): m is ErpMessage => m !== null);
+  assert.equal(telbaar.length, countUnread(alsBericht));
+  assert.deepEqual(telbaar.map((r) => r.name), ["NL-bericht"]);
+  assert.ok(!telbaar.some((r) => r.name === "NL-anders" || r.name === "NL-eigen" || r.name === "NL-gelezen" || r.name === "NL-vreemd"));
+});
+
+test("ongelezenBerichten: een ongelezen like of vreemde melding houdt de teller niet op 1", async () => {
+  await resetState();
+  const likeLink = sendReactionLink();
+  const mock = installFetchMock((url) => {
+    if (url.startsWith("/api/method/frappe.auth.get_logged_user")) return loggedUserBody();
+    if (url.startsWith(`/api/resource/${MESSAGE_DOCTYPE}`)) {
+      return { status: 200, body: { data: [
+        row({ name: "NL-like", link: likeLink }),
+        row({ name: "NL-anders", link: "/app/user/lara@3xz.co.nl" }),
+      ] } };
+    }
+    throw new Error(`unexpected url: ${url}`);
+  });
+  try {
+    assert.deepEqual(await ongelezenBerichten(), []);
+    const call = mock.calls.find((c) => c.url.startsWith(`/api/resource/${MESSAGE_DOCTYPE}`));
+    assert.ok(call);
+    assert.ok(hasFilter(call.url, "read", "=", 0));
+    assert.ok(hasFilter(call.url, "link", "like", `${MESSAGE_LINK}%`));
+    assert.ok(hasFilter(call.url, "owner", "!=", ME));
+  } finally {
+    mock.restore();
+    await resetState();
+  }
+});
+
+test("ongelezenBerichten: een echt ongelezen bericht telt", async () => {
+  await resetState();
+  const mock = installFetchMock((url) => {
+    if (url.startsWith("/api/method/frappe.auth.get_logged_user")) return loggedUserBody();
+    if (url.startsWith(`/api/resource/${MESSAGE_DOCTYPE}`)) return { status: 200, body: { data: [row({ name: "NL-echt" })] } };
+    throw new Error(`unexpected url: ${url}`);
+  });
+  try {
+    const rijen = await ongelezenBerichten();
+    assert.equal(rijen.length, 1);
+  } finally {
+    mock.restore();
+    await resetState();
+  }
+});
+
+test("listMessages: een ongelezen bericht buiten het volle venster komt er toch bij", async () => {
+  await resetState();
+  const mock = installFetchMock((url) => {
+    if (url.startsWith("/api/method/frappe.auth.get_logged_user")) return loggedUserBody();
+    if (url.startsWith(`/api/resource/${MESSAGE_DOCTYPE}`)) {
+      if (hasFilter(url, "read", "=", 0)) {
+        return { status: 200, body: { data: [
+          row({ name: "NL-venster-1", creation: "2026-09-03 12:00:00.000000" }),
+          row({ name: "NL-oud-ongelezen", creation: "2026-01-05 09:00:00.000000" }),
+        ] } };
+      }
+      return { status: 200, body: { data: [
+        row({ name: "NL-venster-1", creation: "2026-09-03 12:00:00.000000" }),
+        row({ name: "NL-venster-2", creation: "2026-09-02 12:00:00.000000", read: 1 }),
+      ] } };
+    }
+    throw new Error(`unexpected url: ${url}`);
+  });
+  try {
+    const messages = await listMessages(2);
+    assert.deepEqual(messages.map((m) => m.name), ["NL-venster-1", "NL-venster-2", "NL-oud-ongelezen"]);
+    assert.equal(countUnread(messages), 2);
+  } finally {
+    mock.restore();
+    await resetState();
+  }
+});
+
+/** De link van een like, zoals `sendReaction` hem schrijft. */
+function sendReactionLink(): string {
+  return `${MESSAGE_LINK}?${reactieQuery("abc123", true)}`;
+}
