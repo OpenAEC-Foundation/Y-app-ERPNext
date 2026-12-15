@@ -41,6 +41,8 @@ import {
   bulkMarkHandled,
   bulkMarkUnhandled,
   namenInPrullenbak,
+  ongelezenInPrullenbak,
+  prullenbakStand,
   isHandledStatus,
   filterUnhandled,
   fetchThreadCompanions,
@@ -1778,4 +1780,38 @@ test("voegZoekresultatenSamen: ontdubbelt, sorteert op datum en kapt af", () => 
   const m = (name: string, date: string) => ({ name, date } as unknown as Parameters<typeof voegZoekresultatenSamen>[0][number]);
   const uit = voegZoekresultatenSamen([m("A", "2026-09-01"), m("B", "2026-09-03")], [m("B", "2026-09-03"), m("C", "2026-09-02")], 2);
   assert.deepEqual(uit.map((x) => x.name), ["B", "C"]);
+});
+
+/* ─── Het contextmenu van de Prullenbak ─── */
+
+test("prullenbakStand: totaal en ongelezen van de Prullenbak van deze postbus", async () => {
+  const mock = installFetchMock((url) => {
+    assert.match(url, /^\/api\/method\/frappe\.client\.get_count\?/);
+    return { status: 200, body: { message: hasFilter(url, "seen", "=", 0) ? 4 : 11 } };
+  });
+  try {
+    assert.deepEqual(await prullenbakStand("maarten"), { totaal: 11, ongelezen: 4 });
+    assert.equal(mock.calls.length, 2);
+    for (const call of mock.calls) {
+      assert.ok(hasFilter(call.url, "email_status", "=", "Trash"));
+      assert.ok(hasFilter(call.url, "email_account", "=", "maarten"), "niet de prullenbak van een collega");
+    }
+  } finally {
+    mock.restore();
+    invalidateCache("Communication");
+  }
+});
+
+test("ongelezenInPrullenbak: alleen de ongelezen berichten uit de Prullenbak van deze postbus", async () => {
+  const mock = installFetchMock(() => rowsBody([{ name: "c7" }, { name: "c9" }]));
+  try {
+    assert.deepEqual(await ongelezenInPrullenbak("maarten"), ["c7", "c9"]);
+    const url = mock.calls[0].url;
+    assert.ok(hasFilter(url, "email_status", "=", "Trash"));
+    assert.ok(hasFilter(url, "seen", "=", 0));
+    assert.ok(hasFilter(url, "email_account", "=", "maarten"));
+  } finally {
+    mock.restore();
+    invalidateCache("Communication");
+  }
 });
