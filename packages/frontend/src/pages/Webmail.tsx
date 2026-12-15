@@ -98,7 +98,8 @@ import {
   listVirtualFolders, listMailboxMessagesPaged, getMessageBody, markRead,
   markUnread, sendMail, linkToDocument, hasEnabledEmailAccount, projectOfFolder,
   searchMessages, searchByAttachment, searchByConnections, voegZoekresultatenSamen, bulkMoveToTrash,
-  bulkRestoreFromTrash, bulkDeleteForever, namenInPrullenbak,
+  bulkRestoreFromTrash, bulkDeleteForever, namenInPrullenbak, ongelezenInPrullenbak, prullenbakStand,
+  type PrullenbakStand,
   bulkMarkRead, bulkMarkUnread, getConversation, listMailboxes, bulkMarkHandled,
   bulkMarkUnhandled, filterUnhandled, getQueueStatusFor,
   createCustomFolder, deleteCustomFolder, tagMessage, unseenCount,
@@ -126,6 +127,8 @@ import ConnectionNav from "../components/mail/ConnectionNav";
 import ZoekConnectieKeuze from "../components/mail/ZoekConnectieKeuze";
 import { opdrachtgeverAdres } from "../lib/project-opdrachtgever";
 import MailId from "../components/mail/MailId";
+import PrullenbakMenu from "../components/mail/PrullenbakMenu";
+import PrullenbakHerstel from "../components/mail/PrullenbakHerstel";
 import {
   conceptenVoorGesprek, haalServerConcepten, verwijderServerConcept, type ServerConcept,
 } from "../lib/mail-concepten";
@@ -4451,6 +4454,10 @@ function ErpNextWebmail() {
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [folderMenu, setFolderMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  /** Het contextmenu van de Prullenbak, met de stand van die Prullenbak (null = nog niet geteld). */
+  const [prullenbakMenu, setPrullenbakMenu] = useState<{ x: number; y: number; stand: PrullenbakStand | null } | null>(null);
+  /** Het overzicht "Verwijderde items herstellen"; draagt de postbus waar het over gaat. */
+  const [herstelVoor, setHerstelVoor] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState<string | null>(null);
   const dragNamesRef = useRef<string[]>([]);
 
@@ -5945,6 +5952,63 @@ function ErpNextWebmail() {
   }, [applyRemoval, t]);
 
   /**
+   * Rechtsklikken op de Prullenbak. Het menu gaat meteen open; de stand van
+   * déze Prullenbak (van de postbus die openstaat, welke map er ook open is)
+   * wordt erbij geteld, zodat acties die niets kunnen doen uit staan. Lukt het
+   * tellen niet, dan blijven ze aan en melden ze zelf wat er is.
+   */
+  const openPrullenbakMenu = useCallback((x: number, y: number) => {
+    setFolderMenu(null);
+    setPrullenbakMenu({ x, y, stand: null });
+    prullenbakStand(mailboxRef.current)
+      .then((stand) => setPrullenbakMenu((menu) => (menu ? { ...menu, stand } : menu)))
+      .catch(() => { /* onbekend: de acties blijven aan */ });
+  }, []);
+
+  /**
+   * Alles in de Prullenbak van deze postbus als gelezen markeren, ook wat nog
+   * niet in beeld geladen is. Een deelfout wordt gemeld met het aantal dat het
+   * niet haalde; de tellers en de lijst worden daarna hoe dan ook opnieuw
+   * gelezen, zodat het scherm toont wat er werkelijk staat.
+   */
+  const handlePrullenbakGelezen = useCallback(async () => {
+    let namen: string[];
+    try {
+      namen = await ongelezenInPrullenbak(mailboxRef.current);
+    } catch (err) {
+      setToast(t("y_next.mail_trash_mark_read_failed") + (err instanceof Error ? `: ${err.message}` : ""));
+      return;
+    }
+    if (namen.length === 0) {
+      setToast(t("y_next.mail_trash_hint_no_unread"));
+      return;
+    }
+    try {
+      const { failed, error } = await bulkMarkRead(namen);
+      const mislukt = new Set(failed);
+      const gelukt = new Set(namen.filter((n) => !mislukt.has(n)));
+      const bijgewerkt = messagesRef.current.map((m) => (gelukt.has(m.name) && !m.seen ? { ...m, seen: true } : m));
+      messagesRef.current = bijgewerkt;
+      setMessages(bijgewerkt);
+      if (failed.length === 0) {
+        setToast(t("y_next.mail_trash_marked_read", { count: namen.length }));
+      } else {
+        setToast(isPermissionError(error)
+          ? t("y_next.mail_no_write_permission")
+          : `${t("y_next.mail_trash_mark_read_failed")} (${failed.length}/${namen.length})`
+            + (error instanceof Error ? `: ${error.message}` : ""));
+      }
+    } catch (err) {
+      setToast(isPermissionError(err)
+        ? t("y_next.mail_no_write_permission")
+        : t("y_next.mail_trash_mark_read_failed") + (err instanceof Error ? `: ${err.message}` : ""));
+    } finally {
+      refreshFolders();
+      silentReload();
+    }
+  }, [refreshFolders, silentReload, t]);
+
+  /**
    * Wat de prullenbakknop doet, hangt af van waar je staat. Buiten de
    * Prullenbak: weggooien. Erbinnen: definitief verwijderen.
    */
@@ -6114,7 +6178,7 @@ function ErpNextWebmail() {
    * aankomen — precies de klacht ("de Delete-toets doet niets").
    */
   const dialogOpen = Boolean(
-    bookingFor || leadFor || relationFor || folderMenu
+    bookingFor || leadFor || relationFor || folderMenu || prullenbakMenu || herstelVoor !== null
     || assignOpen || showLinkPicker || projectPickerOpen || newFolderOpen
     // Ook de foto over het hele scherm: daarachter mag Delete de mail niet
     // weggooien en mogen de pijltjes geen andere mail openen.
@@ -6715,7 +6779,16 @@ function ErpNextWebmail() {
         onDrop={droppable ? (e) => handleDrop(f, e) : undefined}
         onContextMenu={f.kind === "custom"
           ? (e) => { e.preventDefault(); setFolderMenu({ id: f.id, x: e.clientX, y: e.clientY }); }
-          : undefined}
+          : f.kind === "trash"
+            ? (e) => {
+              e.preventDefault();
+              // Via het toetsenbord (Shift+F10, de menutoets) is er geen
+              // aanwijzer: dan onder de map zelf.
+              const r = e.currentTarget.getBoundingClientRect();
+              const viaToetsenbord = e.clientX === 0 && e.clientY === 0;
+              openPrullenbakMenu(viaToetsenbord ? r.left + 24 : e.clientX, viaToetsenbord ? r.bottom : e.clientY);
+            }
+            : undefined}
       >
         <button
           onClick={() => {
@@ -8419,6 +8492,27 @@ function ErpNextWebmail() {
             </button>
           </div>
         </>
+      )}
+
+      {/* Contextmenu op de Prullenbak */}
+      {prullenbakMenu && (
+        <PrullenbakMenu
+          x={prullenbakMenu.x}
+          y={prullenbakMenu.y}
+          stand={prullenbakMenu.stand}
+          onLeegmaken={() => void handleLeegPrullenbak()}
+          onAllesGelezen={() => void handlePrullenbakGelezen()}
+          onHerstellen={() => setHerstelVoor(mailboxRef.current)}
+          onSluit={() => setPrullenbakMenu(null)}
+        />
+      )}
+
+      {herstelVoor !== null && (
+        <PrullenbakHerstel
+          mailbox={herstelVoor}
+          onTerugzetten={(names) => handleRestore(names)}
+          onSluit={() => setHerstelVoor(null)}
+        />
       )}
 
       {toast && (

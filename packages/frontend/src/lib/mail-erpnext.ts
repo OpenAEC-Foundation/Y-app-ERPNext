@@ -520,6 +520,42 @@ export async function namenInPrullenbak(mailbox?: string): Promise<string[]> {
   return rows.map((r) => toStr(r.name)).filter(Boolean);
 }
 
+/** Hoeveel er in de Prullenbak van een postbus staat. */
+export interface PrullenbakStand {
+  totaal: number;
+  ongelezen: number;
+}
+
+/**
+ * De stand van de Prullenbak van een postbus: hoeveel berichten, en hoeveel
+ * daarvan ongelezen. Twee tellingen, geen lijst — voor het contextmenu, dat
+ * moet weten welke acties zin hebben, ook als een andere map openstaat.
+ */
+export async function prullenbakStand(mailbox?: string): Promise<PrullenbakStand> {
+  invalidateCache("Communication");
+  const basis = withMailbox(filtersForFolder(MAIL_FOLDER_TRASH), mailbox);
+  const [totaal, ongelezen] = await Promise.all([
+    fetchCount("Communication", basis),
+    fetchCount("Communication", [...basis, ["seen", "=", 0]]),
+  ]);
+  return { totaal: Number(totaal) || 0, ongelezen: Number(ongelezen) || 0 };
+}
+
+/**
+ * De ongelezen berichten in de Prullenbak van een postbus, als namen. Voor
+ * "Alles markeren als gelezen": ook wat nog niet in beeld geladen is.
+ */
+export async function ongelezenInPrullenbak(mailbox?: string): Promise<string[]> {
+  invalidateCache("Communication");
+  const rows = await fetchList<{ name?: unknown }>("Communication", {
+    fields: ["name"],
+    filters: [...withMailbox(filtersForFolder(MAIL_FOLDER_TRASH), mailbox), ["seen", "=", 0]],
+    order_by: "communication_date desc",
+    limit_page_length: PRULLENBAK_MAX,
+  });
+  return rows.map((r) => toStr(r.name)).filter(Boolean);
+}
+
 /* ─── Connecties: filteren op waar de mail aan hangt ─── */
 
 /**

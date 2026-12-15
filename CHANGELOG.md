@@ -10,6 +10,9 @@ Older entries (v0.3.x and below) are in Dutch; newer entries are in English — 
 
 ## Unreleased
 
+### Nieuw
+- E-mail: rechtsklikken op de Prullenbak opent een eigen menu met Prullenbak leegmaken, Alles markeren als gelezen en Verwijderde items herstellen (#12). De acties gelden voor de Prullenbak van de open postbus, ook als een andere map openstaat, en ook voor berichten buiten de geladen pagina. Een actie die niets kan doen staat uit, met de reden erbij. Herstellen opent een overzicht om berichten uit de Prullenbak terug te zetten; wat al uit de Prullenbak is verwijderd, is ook van de mailserver gewist en is niet te herstellen. Het menu blijft binnen het scherm en werkt met het toetsenbord.
+
 ## v0.42.0 — 2026-12-08
 
 ### Y-Next op het model van XYZ
