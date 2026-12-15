@@ -17,6 +17,7 @@ import { unseenCount } from "../lib/mail-erpnext";
 import { useRemoteExtensions } from "../extensions/remote";
 import { useLeaves } from "../lib/DataContext";
 import { getAllBadgeCounts, setBadgeCount } from "../lib/badges";
+import AccountEmail from "./AccountEmail";
 import { APP_VERSION, APP_NAME } from "../lib/version";
 import { YLogo } from "./YLogo";
 import { useTranslation } from "react-i18next";
@@ -54,6 +55,8 @@ interface SidebarProps {
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
   userRoles?: string[];
+  /** Het e-mailadres van het ingelogde account; onderin de balk getoond. */
+  userEmail?: string;
 }
 
 /** Map ERPNext roles to pages they can access */
@@ -233,7 +236,7 @@ function getSections(): NavSection[] {
   ];
 }
 
-export default function Sidebar({ activePage, onNavigate, viewMode, onViewModeChange, sidebarCollapsed, onToggleCollapse, mobileOpen, onCloseMobile, userRoles = [] }: SidebarProps) {
+export default function Sidebar({ activePage, onNavigate, viewMode, onViewModeChange, sidebarCollapsed, onToggleCollapse, mobileOpen, onCloseMobile, userRoles = [], userEmail = "" }: SidebarProps) {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState<Set<string>>(() => {
     try {
@@ -702,6 +705,9 @@ export default function Sidebar({ activePage, onNavigate, viewMode, onViewModeCh
           </div>
         </div>
       )}
+
+      {/* Onder welk account je werkt, met een kopieerknop. */}
+      <AccountEmail email={userEmail} compact={!isExpanded} />
 
       {/* In- en uitklappen. Een knop met een rand eromheen in plaats van een
           kale balk over de volle breedte: zo is het een bedienbaar ding en

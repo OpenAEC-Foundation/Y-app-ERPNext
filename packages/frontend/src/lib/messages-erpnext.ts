@@ -568,11 +568,29 @@ export async function listMessages(limit: number = DEFAULT_MESSAGE_LIMIT): Promi
     listArchiefBerichten(),
   ]);
 
+  // Is het venster vol, dan kan een ongelezen bericht erbuiten vallen. Dat
+  // telt wél mee in de teller (zie `ongelezenBerichten`), dus het moet ook in
+  // een gesprek staan, anders is het nooit weg te lezen.
+  if (rows.length >= limit) {
+    const bekend = new Set(rows.map((r) => toStr(r.name)));
+    const ouder = await fetchList<NotificationLogRow>(MESSAGE_DOCTYPE, {
+      fields: [
+        "name", "subject", "email_content", "for_user",
+        "document_name", "owner", "creation", "link", "read",
+      ],
+      filters: ongelezenFilters(me),
+      order_by: "creation desc",
+      limit_page_length: 50,
+    }).catch(() => [] as NotificationLogRow[]);
+    for (const rij of ouder) if (!bekend.has(toStr(rij.name))) rows.push(rij);
+  }
+
   const out: ErpMessage[] = [];
   for (const row of rows) {
     const message = rowToMessage(row, me);
     if (message) out.push(message);
   }
+  out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   if (archief.length > 0) {
     out.push(...archief);
     out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -1201,17 +1219,46 @@ export function contactNameMap(contacts: ErpMessageContact[]): Record<string, st
 export async function ongelezenBerichten(): Promise<OngelezenRij[]> {
   const ik = await resolveSessionUser();
   if (!ik) return [];
-  return fetchList<OngelezenRij>(MESSAGE_DOCTYPE, {
-    fields: ["name", "subject", "from_user", "owner", "creation"],
-    filters: [
-      ["for_user", "=", ik],
-      ["type", "=", MESSAGE_TYPE],
-      ["document_type", "=", MESSAGE_DOCUMENT_TYPE],
-      ["read", "=", 0],
-      // Je eigen kopie van een verstuurd bericht telt niet als ongelezen post.
-      ["owner", "!=", ik],
-    ],
+  // Geen cache: de teller moet zakken zodra een bericht gelezen is, niet een
+  // halve minuut later.
+  invalidateCache(MESSAGE_DOCTYPE);
+  const rijen = await fetchList<OngelezenRij & NotificationLogRow>(MESSAGE_DOCTYPE, {
+    fields: ["name", "subject", "from_user", "owner", "creation", "for_user", "document_name", "link", "read"],
+    filters: ongelezenFilters(ik),
     order_by: "creation desc",
     limit_page_length: 50,
+  });
+  return telbaarOngelezen(rijen, ik);
+}
+
+/** Het serverfilter voor ongelezen ontvangen berichten van `ik`. */
+function ongelezenFilters(ik: string): unknown[][] {
+  return [
+    ["for_user", "=", ik],
+    ["type", "=", MESSAGE_TYPE],
+    ["document_type", "=", MESSAGE_DOCUMENT_TYPE],
+    // Alleen berichten: een andere melding over een gebruiker is ook een
+    // "Alert" op "User", maar staat niet in het berichtenscherm.
+    ["link", "like", `${MESSAGE_LINK}%`],
+    ["read", "=", 0],
+    // Je eigen kopie van een verstuurd bericht telt niet als ongelezen post.
+    ["owner", "!=", ik],
+  ];
+}
+
+/**
+ * De rijen die het berichtenscherm zelf als ongelezen telt.
+ *
+ * De teller in de zijbalk komt, zolang het scherm dicht is, uit een eigen
+ * verzoek. Dat verzoek moet precies tellen wat het scherm telt (`countUnread`),
+ * anders blijft er een getal staan dat nergens weg te lezen is: een like die
+ * ongelezen is opgeslagen of een melding die geen bericht is, staat in geen
+ * enkel gesprek en wordt dus nooit als gelezen gemarkeerd. Daarom dezelfde
+ * vertaling (`rowToMessage`) en dezelfde regel als het scherm.
+ */
+export function telbaarOngelezen<T extends object>(rijen: T[], ik: string): T[] {
+  return (rijen || []).filter((rij) => {
+    const bericht = rowToMessage(rij as NotificationLogRow, ik);
+    return bericht !== null && countUnread([bericht]) === 1;
   });
 }
