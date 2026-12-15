@@ -10,13 +10,13 @@ Older entries (v0.3.x and below) are in Dutch; newer entries are in English — 
 
 ## Unreleased
 
+### Nieuw
+- Onderin de zijbalk staat het e-mailadres van het ingelogde account, met een kopieerknop en de melding 'E-mailadres gekopieerd' (#14). Een lang adres wordt ingekort; het volledige adres staat in de tooltip en wordt gekopieerd. Bij een ingeklapte balk blijft alleen de kopieerknop over.
+- E-mail: rechtsklikken op de Prullenbak opent een eigen menu met Prullenbak leegmaken, Alles markeren als gelezen en Verwijderde items herstellen (#12). De acties gelden voor de Prullenbak van de open postbus, ook als een andere map openstaat, en ook voor berichten buiten de geladen pagina. Een actie die niets kan doen staat uit, met de reden erbij. Herstellen opent een overzicht om berichten uit de Prullenbak terug te zetten; wat al uit de Prullenbak is verwijderd, is ook van de mailserver gewist en is niet te herstellen. Het menu blijft binnen het scherm en werkt met het toetsenbord.
+
 ### Opgelost
 - Vergadernotities: de ingevulde tijd blijft staan. De tijd werd bij het opslaan weggegooid en kwam terug als 00:00; hij gaat nu naar het veld `begin` van het Vergaderverslag in XYZ. Een verslag zonder tijd toont alleen de datum, en een nieuw verslag begint op de plaatselijke tijd in plaats van UTC.
 - Y-messaging: de rode teller in de zijbalk blijft niet meer op 1 staan terwijl alles gelezen is (y_next#10). De teller buiten het berichtenscherm telde elke ongelezen melding van het soort Alert op User, ook een like die ongelezen was opgeslagen of een melding die geen bericht is; die staan in geen gesprek en waren dus nooit weg te lezen. De teller telt nu precies wat het scherm telt. Een ongelezen bericht dat buiten de laatste 300 valt, komt alsnog in zijn gesprek te staan.
-### Nieuw
-- Onderin de zijbalk staat het e-mailadres van het ingelogde account, met een kopieerknop en de melding 'E-mailadres gekopieerd' (#14). Een lang adres wordt ingekort; het volledige adres staat in de tooltip en wordt gekopieerd. Bij een ingeklapte balk blijft alleen de kopieerknop over.
-### Nieuw
-- E-mail: rechtsklikken op de Prullenbak opent een eigen menu met Prullenbak leegmaken, Alles markeren als gelezen en Verwijderde items herstellen (#12). De acties gelden voor de Prullenbak van de open postbus, ook als een andere map openstaat, en ook voor berichten buiten de geladen pagina. Een actie die niets kan doen staat uit, met de reden erbij. Herstellen opent een overzicht om berichten uit de Prullenbak terug te zetten; wat al uit de Prullenbak is verwijderd, is ook van de mailserver gewist en is niet te herstellen. Het menu blijft binnen het scherm en werkt met het toetsenbord.
 
 ## v0.42.0 — 2026-12-08
 
