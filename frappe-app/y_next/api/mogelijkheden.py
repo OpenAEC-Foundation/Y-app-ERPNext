@@ -9,6 +9,7 @@ doen dat op een fout uitloopt.
 import frappe
 
 import y_next
+from y_next.api import raven
 
 OPTIONELE_APPS = ("hrms", "wiki")
 
@@ -85,6 +86,9 @@ def mogelijkheden() -> dict:
 		"mailserver_ingesteld": _mailserver_ingesteld(),
 		"paginas": _interne_paginas(),
 		"cad_viewer": bool(frappe.db.exists("Web Page", {"route": CAD_VIEWER_ROUTE, "published": 1})),
+		# Waar Berichten doorheen lopen: het eigen platform (`y`) of Raven. Zie api/raven.py.
+		"berichten_platform": raven.platform(),
+		"raven": raven.raven_aanwezig(),
 	}
 
 

@@ -3726,5 +3726,13 @@
   "borging.plek_uitleg": "Time, location and your name are recorded with every piece of evidence.",
   "borging.vastgelegd": "Recorded.",
   "borging.klaar_gemeld": "The moment is marked as carried out.",
-  "borging.te_groot": "The photo is larger than 8 MB."
+  "borging.te_groot": "The photo is larger than 8 MB.",
+  "settings.messages_platform_title": "Messages",
+  "settings.messages_platform_desc": "Where messages between colleagues go through. Applies to everyone in this environment.",
+  "settings.messages_platform_y": "Y messages",
+  "settings.messages_platform_y_desc": "Messages are stored in ERPNext and only visible in Y.",
+  "settings.messages_platform_raven": "Raven",
+  "settings.messages_platform_raven_desc": "Messages go through Raven: what you send in Y also appears in Raven, and the other way round. Groups become channels in Raven.",
+  "settings.messages_platform_raven_missing": "Raven is not installed in this environment.",
+  "settings.messages_platform_error": "The choice could not be saved."
 }

@@ -21,6 +21,7 @@ import { APP_VERSION, APP_NAME } from "../lib/version";
 import { IS_MINI } from "../lib/variant";
 import ReleaseNotes from "./ReleaseNotes";
 import MailAccountSettings from "./MailAccountSettings";
+import BerichtenPlatformKeuze from "../components/BerichtenPlatformKeuze";
 import { useTranslation } from "react-i18next";
 import { CATALOG, type CatalogEntry } from "../extensions/catalog";
 import {
@@ -423,6 +424,7 @@ export default function SettingsPage() {
 
       {activeTab === "employee-settings" && isSettingsTabEnabled("employee-settings") && viewMode === "employer" && (
         <div className="max-w-4xl space-y-6">
+          <BerichtenPlatformKeuze />
           {/* Per-employee activity type assignment */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
             <div className="flex items-center gap-3 mb-2">
