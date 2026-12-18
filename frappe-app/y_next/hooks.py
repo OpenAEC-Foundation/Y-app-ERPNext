@@ -26,6 +26,16 @@ override_whitelisted_methods = {
 	"berichten_collegas": "y_next.api.berichten.berichten_collegas",
 	"berichten_foto": "y_next.api.berichten.berichten_foto",
 	"berichten_verwijderen": "y_next.api.berichten.berichten_verwijderen",
+	# Berichten via Raven, als de omgeving dat koos (Instelling `berichten-platform`).
+	"raven_berichten": "y_next.api.raven.raven_berichten",
+	"raven_stuur": "y_next.api.raven.raven_stuur",
+	"raven_stuur_afbeelding": "y_next.api.raven.raven_stuur_afbeelding",
+	"raven_like": "y_next.api.raven.raven_like",
+	"raven_gelezen": "y_next.api.raven.raven_gelezen",
+	"raven_verwijderen": "y_next.api.raven.raven_verwijderen",
+	"raven_ongelezen": "y_next.api.raven.raven_ongelezen",
+	"raven_groep": "y_next.api.raven.raven_groep",
+	"berichten_platform_kiezen": "y_next.api.raven.berichten_platform_kiezen",
 	"y_next_mogelijkheden": "y_next.api.mogelijkheden.y_next_mogelijkheden",
 	# HRMS: meldt zelf of de site kilometers via reisaanvragen boekt.
 	"km_rit_boeken": "y_next.api.hr.km_rit_boeken",

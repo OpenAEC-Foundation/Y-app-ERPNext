@@ -3726,5 +3726,13 @@
   "borging.plek_uitleg": "Zu jedem Nachweis werden Zeit, Ort und dein Name erfasst.",
   "borging.vastgelegd": "Erfasst.",
   "borging.klaar_gemeld": "Der Prüfpunkt ist als erledigt markiert.",
-  "borging.te_groot": "Das Foto ist größer als 8 MB."
+  "borging.te_groot": "Das Foto ist größer als 8 MB.",
+  "settings.messages_platform_title": "Nachrichten",
+  "settings.messages_platform_desc": "Worüber die Nachrichten zwischen Kollegen laufen. Gilt für alle in dieser Umgebung.",
+  "settings.messages_platform_y": "Nachrichten von Y",
+  "settings.messages_platform_y_desc": "Die Nachrichten liegen in ERPNext und sind nur in Y sichtbar.",
+  "settings.messages_platform_raven": "Raven",
+  "settings.messages_platform_raven_desc": "Die Nachrichten laufen über Raven: Was du in Y sendest, steht auch in Raven und umgekehrt. Gruppen werden zu Kanälen in Raven.",
+  "settings.messages_platform_raven_missing": "Raven ist in dieser Umgebung nicht installiert.",
+  "settings.messages_platform_error": "Die Auswahl konnte nicht gespeichert werden."
 }

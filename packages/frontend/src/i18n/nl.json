@@ -3726,5 +3726,13 @@
   "borging.plek_uitleg": "Bij elk bewijs worden de tijd, de plek en je naam vastgelegd.",
   "borging.vastgelegd": "Vastgelegd.",
   "borging.klaar_gemeld": "Het moment staat op uitgevoerd.",
-  "borging.te_groot": "De foto is groter dan 8 MB."
+  "borging.te_groot": "De foto is groter dan 8 MB.",
+  "settings.messages_platform_title": "Berichten",
+  "settings.messages_platform_desc": "Waar de berichten tussen collega's doorheen lopen. Geldt voor iedereen in deze omgeving.",
+  "settings.messages_platform_y": "Berichten van Y",
+  "settings.messages_platform_y_desc": "De berichten staan in ERPNext en zijn alleen in Y te zien.",
+  "settings.messages_platform_raven": "Raven",
+  "settings.messages_platform_raven_desc": "De berichten lopen door Raven: wat je in Y stuurt, staat ook in Raven, en andersom. Groepen worden kanalen in Raven.",
+  "settings.messages_platform_raven_missing": "Raven staat niet op deze omgeving.",
+  "settings.messages_platform_error": "De keuze kon niet worden opgeslagen."
 }

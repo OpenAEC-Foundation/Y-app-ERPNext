@@ -919,6 +919,24 @@ export async function uploadFile(
   return json.message;
 }
 
+/**
+ * Een whitelisted methode aanroepen met een formulier (multipart), bijvoorbeeld
+ * met een bestand erbij. Zelfde CSRF-afhandeling als `uploadFile`.
+ */
+export async function callMethodWithForm(method: string, formData: FormData): Promise<unknown> {
+  const res = await mutationFetch(`/api/method/${method}`, {
+    method: "POST",
+    credentials: "same-origin",
+    body: formData,
+  }, UPLOAD_TIMEOUT_MS, () => ({ Accept: "application/json", ...csrfHeaders() }));
+  if (!res.ok) {
+    handleAuthError(res);
+    throw new ApiError(res.status, await parseErpError(res));
+  }
+  const json = await res.json();
+  return json.message;
+}
+
 export async function fetchCount(
   doctype: string,
   filters?: unknown[][]

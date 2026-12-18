@@ -125,6 +125,16 @@ import {
   uploadFile,
 } from "./erpnext.ts";
 import { resolveSessionUser } from "./session.ts";
+import { berichtenViaRaven } from "./mogelijkheden.ts";
+import {
+  ravenBerichten,
+  ravenGelezen,
+  ravenGroep,
+  ravenLike,
+  ravenOngelezen,
+  ravenStuur,
+  ravenVerwijderen,
+} from "./berichten-raven.ts";
 import type { OngelezenRij } from "./meldingen.ts";
 import {
   isArchiefNaam,
@@ -538,6 +548,8 @@ export function rowToMessage(row: NotificationLogRow, me: string): ErpMessage | 
  * en dicht dat gat.
  */
 export async function listMessages(limit: number = DEFAULT_MESSAGE_LIMIT): Promise<ErpMessage[]> {
+  // Kiest de omgeving Raven, dan komen de berichten daarvandaan (zie `berichten-raven.ts`).
+  if (berichtenViaRaven()) return ravenBerichten(limit);
   const me = await resolveSessionUser();
   if (!me) return [];
 
@@ -670,6 +682,10 @@ export class MessageImageError extends Error {
  */
 export async function verwijderBericht(naam: string, voor: "mij" | "iedereen"): Promise<void> {
   if (!naam) return;
+  if (berichtenViaRaven()) {
+    await ravenVerwijderen([naam]);
+    return;
+  }
   await callMethod("berichten_verwijderen", { naam, voor });
   invalidateCache(MESSAGE_DOCTYPE);
 }
@@ -704,6 +720,7 @@ export function verwijderKeuze(berichten: ReadonlyArray<Pick<ErpMessage, "name" 
 export async function verwijderBerichten(namen: ReadonlyArray<string>, voor: "mij" | "iedereen"): Promise<number> {
   const echt = namen.filter(bestaatOpServer);
   if (echt.length === 0) return 0;
+  if (berichtenViaRaven()) return ravenVerwijderen(echt);
   const uit = (await callMethod("berichten_verwijderen", { namen: echt, voor })) as { verwijderd?: number } | null;
   invalidateCache(MESSAGE_DOCTYPE);
   return uit?.verwijderd ?? 0;
@@ -828,6 +845,11 @@ export function checkImage(file: { type: string; size: number }): ImageRejection
  * leeskant een stuk minder overzichtelijk voor iets wat zelden gevraagd wordt.
  */
 export async function sendMessage(to: string, text: string, image?: File): Promise<void> {
+  if (berichtenViaRaven()) {
+    if (image && checkImage(image)) throw new Error("Afbeelding is niet toegestaan");
+    if (to && (text.trim() || image)) await ravenStuur(to, text.trim(), image);
+    return;
+  }
   const me = await resolveSessionUser();
   if (!me) throw new Error("Geen ERPNext-sessie");
 
@@ -937,6 +959,13 @@ export async function sendGroupMessage(
   gebeurtenis?: Gebeurtenis,
   ontvangers?: string[],
 ): Promise<void> {
+  if (berichtenViaRaven()) {
+    // In Raven is een groep een kanaal: de gebeurtenis zet het kanaal goed, een bericht gaat het kanaal in.
+    if (gebeurtenis) return ravenGroep(groep, gebeurtenis);
+    if (image && checkImage(image)) throw new Error("Afbeelding is niet toegestaan");
+    if (text.trim() || image) await ravenStuur(groepSleutel(groep.id), text.trim(), image);
+    return;
+  }
   const me = await resolveSessionUser();
   if (!me) throw new Error("Geen ERPNext-sessie");
 
@@ -1025,6 +1054,8 @@ export async function sendGroupMessage(
  * geen `delete`, en per persoon telt de laatste stand (zie `likesPerBericht`).
  */
 export async function sendReaction(to: string, sleutel: string, aan: boolean, groep?: Groep): Promise<void> {
+  // In Raven is de sleutel het bericht zelf, en een like de 👍 erop.
+  if (berichtenViaRaven()) return sleutel ? ravenLike(sleutel, aan) : undefined;
   const me = await resolveSessionUser();
   if (!me) throw new Error("Geen ERPNext-sessie");
   if (!to || !sleutel) return;
@@ -1085,6 +1116,7 @@ async function sendGroepReactie(me: string, groep: Groep, sleutel: string, aan: 
  */
 export async function markMessagesRead(names: string[]): Promise<void> {
   if (names.length === 0) return;
+  if (berichtenViaRaven()) return ravenGelezen(names.filter(bestaatOpServer)).catch(() => {});
 
   // Archiefberichten hebben hun gelezen-vinkje op het oude doctype.
   const archief = names.filter(isArchiefNaam);
@@ -1199,6 +1231,7 @@ export function contactNameMap(contacts: ErpMessageContact[]): Record<string, st
  * plafond is er alleen voor het geval iemand een week weg is geweest.
  */
 export async function ongelezenBerichten(): Promise<OngelezenRij[]> {
+  if (berichtenViaRaven()) return ravenOngelezen();
   const ik = await resolveSessionUser();
   if (!ik) return [];
   return fetchList<OngelezenRij>(MESSAGE_DOCTYPE, {

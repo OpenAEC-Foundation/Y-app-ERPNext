@@ -26,6 +26,15 @@ export interface Mogelijkheden {
   cad_viewer?: boolean;
   /** Pagina's die de beheerder moet aanzetten: `true` als ze aanstaan. */
   paginas?: Record<string, boolean>;
+  /** Waar Berichten doorheen lopen: het eigen platform (`y`) of Raven. */
+  berichten_platform?: "y" | "raven";
+  /** Of Raven op de site staat (dan kan de beheerder het kiezen). */
+  raven?: boolean;
+}
+
+/** Of Berichten op deze site via Raven lopen. */
+export function berichtenViaRaven(mogelijkheden: Mogelijkheden | null = leesMogelijkheden()): boolean {
+  return mogelijkheden?.berichten_platform === "raven";
 }
 
 declare global {
