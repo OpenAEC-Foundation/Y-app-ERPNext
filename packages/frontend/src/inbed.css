@@ -35,3 +35,150 @@
   --color-slate-800: #162b35;
   --color-slate-900: #10222c;
 }
+
+/*
+ * Donkere modus. De gastversie maakt kaarten en velden donker, maar onze
+ * thema-variabelen op het blok bleven licht: donkere tekst op donker.
+ * `data-donker` komt van src/lib/gastthema.ts. Bewust buiten de lagen, zodat
+ * dit wint van het lichte thema hierboven; `scopeerStijl` laat het ongemoeid.
+ */
+.ynext-inbed[data-donker] {
+  color-scheme: dark;
+  /* Ook velden en knoppen zonder eigen tekstkleur: die erven anders die van de gastversie. */
+  color: var(--color-slate-800);
+  --color-slate-50: #1c323c;
+  --color-slate-100: #213a45;
+  --color-slate-200: #35505c;
+  --color-slate-300: #6b8794;
+  --color-slate-400: #8fa6b1;
+  --color-slate-500: #a5b9c3;
+  --color-slate-600: #bccdd5;
+  --color-slate-700: #d3e0e6;
+  --color-slate-800: #edf4f7;
+  --color-slate-900: #ffffff;
+  --color-red-50: color-mix(in srgb, #fb2c36 16%, #13252d);
+  --color-red-100: color-mix(in srgb, #fb2c36 24%, #13252d);
+  --color-red-200: color-mix(in srgb, #fb2c36 40%, #13252d);
+  --color-red-300: color-mix(in srgb, #fb2c36 50%, #13252d);
+  --color-red-700: color-mix(in srgb, #fb2c36 45%, #ffffff);
+  --color-red-800: color-mix(in srgb, #fb2c36 38%, #ffffff);
+  --color-red-900: color-mix(in srgb, #fb2c36 30%, #ffffff);
+  --color-orange-50: color-mix(in srgb, #ff6900 16%, #13252d);
+  --color-orange-100: color-mix(in srgb, #ff6900 24%, #13252d);
+  --color-orange-200: color-mix(in srgb, #ff6900 40%, #13252d);
+  --color-orange-300: color-mix(in srgb, #ff6900 50%, #13252d);
+  --color-orange-700: color-mix(in srgb, #ff6900 45%, #ffffff);
+  --color-orange-800: color-mix(in srgb, #ff6900 38%, #ffffff);
+  --color-orange-900: color-mix(in srgb, #ff6900 30%, #ffffff);
+  --color-amber-50: color-mix(in srgb, #fe9a00 16%, #13252d);
+  --color-amber-100: color-mix(in srgb, #fe9a00 24%, #13252d);
+  --color-amber-200: color-mix(in srgb, #fe9a00 40%, #13252d);
+  --color-amber-300: color-mix(in srgb, #fe9a00 50%, #13252d);
+  --color-amber-700: color-mix(in srgb, #fe9a00 45%, #ffffff);
+  --color-amber-800: color-mix(in srgb, #fe9a00 38%, #ffffff);
+  --color-amber-900: color-mix(in srgb, #fe9a00 30%, #ffffff);
+  --color-yellow-50: color-mix(in srgb, #f0b100 16%, #13252d);
+  --color-yellow-100: color-mix(in srgb, #f0b100 24%, #13252d);
+  --color-yellow-200: color-mix(in srgb, #f0b100 40%, #13252d);
+  --color-yellow-300: color-mix(in srgb, #f0b100 50%, #13252d);
+  --color-yellow-700: color-mix(in srgb, #f0b100 45%, #ffffff);
+  --color-yellow-800: color-mix(in srgb, #f0b100 38%, #ffffff);
+  --color-yellow-900: color-mix(in srgb, #f0b100 30%, #ffffff);
+  --color-lime-50: color-mix(in srgb, #7ccf00 16%, #13252d);
+  --color-lime-100: color-mix(in srgb, #7ccf00 24%, #13252d);
+  --color-lime-200: color-mix(in srgb, #7ccf00 40%, #13252d);
+  --color-lime-300: color-mix(in srgb, #7ccf00 50%, #13252d);
+  --color-lime-700: color-mix(in srgb, #7ccf00 45%, #ffffff);
+  --color-lime-800: color-mix(in srgb, #7ccf00 38%, #ffffff);
+  --color-lime-900: color-mix(in srgb, #7ccf00 30%, #ffffff);
+  --color-green-50: color-mix(in srgb, #00c950 16%, #13252d);
+  --color-green-100: color-mix(in srgb, #00c950 24%, #13252d);
+  --color-green-200: color-mix(in srgb, #00c950 40%, #13252d);
+  --color-green-300: color-mix(in srgb, #00c950 50%, #13252d);
+  --color-green-700: color-mix(in srgb, #00c950 45%, #ffffff);
+  --color-green-800: color-mix(in srgb, #00c950 38%, #ffffff);
+  --color-green-900: color-mix(in srgb, #00c950 30%, #ffffff);
+  --color-emerald-50: color-mix(in srgb, #00bc7d 16%, #13252d);
+  --color-emerald-100: color-mix(in srgb, #00bc7d 24%, #13252d);
+  --color-emerald-200: color-mix(in srgb, #00bc7d 40%, #13252d);
+  --color-emerald-300: color-mix(in srgb, #00bc7d 50%, #13252d);
+  --color-emerald-700: color-mix(in srgb, #00bc7d 45%, #ffffff);
+  --color-emerald-800: color-mix(in srgb, #00bc7d 38%, #ffffff);
+  --color-emerald-900: color-mix(in srgb, #00bc7d 30%, #ffffff);
+  --color-teal-50: color-mix(in srgb, #00bba7 16%, #13252d);
+  --color-teal-100: color-mix(in srgb, #00bba7 24%, #13252d);
+  --color-teal-200: color-mix(in srgb, #00bba7 40%, #13252d);
+  --color-teal-300: color-mix(in srgb, #00bba7 50%, #13252d);
+  --color-teal-700: color-mix(in srgb, #00bba7 45%, #ffffff);
+  --color-teal-800: color-mix(in srgb, #00bba7 38%, #ffffff);
+  --color-teal-900: color-mix(in srgb, #00bba7 30%, #ffffff);
+  --color-cyan-50: color-mix(in srgb, #00b8db 16%, #13252d);
+  --color-cyan-100: color-mix(in srgb, #00b8db 24%, #13252d);
+  --color-cyan-200: color-mix(in srgb, #00b8db 40%, #13252d);
+  --color-cyan-300: color-mix(in srgb, #00b8db 50%, #13252d);
+  --color-cyan-700: color-mix(in srgb, #00b8db 45%, #ffffff);
+  --color-cyan-800: color-mix(in srgb, #00b8db 38%, #ffffff);
+  --color-cyan-900: color-mix(in srgb, #00b8db 30%, #ffffff);
+  --color-sky-50: color-mix(in srgb, #00a6f4 16%, #13252d);
+  --color-sky-100: color-mix(in srgb, #00a6f4 24%, #13252d);
+  --color-sky-200: color-mix(in srgb, #00a6f4 40%, #13252d);
+  --color-sky-300: color-mix(in srgb, #00a6f4 50%, #13252d);
+  --color-sky-700: color-mix(in srgb, #00a6f4 45%, #ffffff);
+  --color-sky-800: color-mix(in srgb, #00a6f4 38%, #ffffff);
+  --color-sky-900: color-mix(in srgb, #00a6f4 30%, #ffffff);
+  --color-blue-50: color-mix(in srgb, #2b7fff 16%, #13252d);
+  --color-blue-100: color-mix(in srgb, #2b7fff 24%, #13252d);
+  --color-blue-200: color-mix(in srgb, #2b7fff 40%, #13252d);
+  --color-blue-300: color-mix(in srgb, #2b7fff 50%, #13252d);
+  --color-blue-700: color-mix(in srgb, #2b7fff 45%, #ffffff);
+  --color-blue-800: color-mix(in srgb, #2b7fff 38%, #ffffff);
+  --color-blue-900: color-mix(in srgb, #2b7fff 30%, #ffffff);
+  --color-indigo-50: color-mix(in srgb, #615fff 16%, #13252d);
+  --color-indigo-100: color-mix(in srgb, #615fff 24%, #13252d);
+  --color-indigo-200: color-mix(in srgb, #615fff 40%, #13252d);
+  --color-indigo-300: color-mix(in srgb, #615fff 50%, #13252d);
+  --color-indigo-700: color-mix(in srgb, #615fff 45%, #ffffff);
+  --color-indigo-800: color-mix(in srgb, #615fff 38%, #ffffff);
+  --color-indigo-900: color-mix(in srgb, #615fff 30%, #ffffff);
+  --color-violet-50: color-mix(in srgb, #8e51ff 16%, #13252d);
+  --color-violet-100: color-mix(in srgb, #8e51ff 24%, #13252d);
+  --color-violet-200: color-mix(in srgb, #8e51ff 40%, #13252d);
+  --color-violet-300: color-mix(in srgb, #8e51ff 50%, #13252d);
+  --color-violet-700: color-mix(in srgb, #8e51ff 45%, #ffffff);
+  --color-violet-800: color-mix(in srgb, #8e51ff 38%, #ffffff);
+  --color-violet-900: color-mix(in srgb, #8e51ff 30%, #ffffff);
+  --color-purple-50: color-mix(in srgb, #ad46ff 16%, #13252d);
+  --color-purple-100: color-mix(in srgb, #ad46ff 24%, #13252d);
+  --color-purple-200: color-mix(in srgb, #ad46ff 40%, #13252d);
+  --color-purple-300: color-mix(in srgb, #ad46ff 50%, #13252d);
+  --color-purple-700: color-mix(in srgb, #ad46ff 45%, #ffffff);
+  --color-purple-800: color-mix(in srgb, #ad46ff 38%, #ffffff);
+  --color-purple-900: color-mix(in srgb, #ad46ff 30%, #ffffff);
+  --color-fuchsia-50: color-mix(in srgb, #e12afb 16%, #13252d);
+  --color-fuchsia-100: color-mix(in srgb, #e12afb 24%, #13252d);
+  --color-fuchsia-200: color-mix(in srgb, #e12afb 40%, #13252d);
+  --color-fuchsia-300: color-mix(in srgb, #e12afb 50%, #13252d);
+  --color-fuchsia-700: color-mix(in srgb, #e12afb 45%, #ffffff);
+  --color-fuchsia-800: color-mix(in srgb, #e12afb 38%, #ffffff);
+  --color-fuchsia-900: color-mix(in srgb, #e12afb 30%, #ffffff);
+}
+.ynext-inbed[data-donker] .bg-white {
+  background-color: #13252d;
+}
+/* Deze staan in een laag en verliezen anders van de regel hierboven. */
+.ynext-inbed[data-donker] :is(.hover\:bg-slate-50:hover, .disabled\:bg-slate-50:disabled) {
+  background-color: var(--color-slate-50);
+}
+.ynext-inbed[data-donker] .border-y-teal {
+  border-color: #5cc8c9;
+}
+.ynext-inbed[data-donker] :is(.focus\:ring-y-teal, .focus\:ring-y-teal\/40):focus {
+  --tw-ring-color: #5cc8c9;
+}
+/* Deze kleuren zijn ook de vulling van knoppen met witte tekst: alleen de tekst lichter. */
+.ynext-inbed[data-donker] :is(.text-y-teal, .hover\:text-y-teal:hover) {
+  color: #5cc8c9;
+}
+.ynext-inbed[data-donker] :is(.text-red-600, .hover\:text-red-600:hover, .hover\:text-red-500:hover) {
+  color: #ff9a9f;
+}

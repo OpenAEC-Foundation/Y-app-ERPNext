@@ -17,6 +17,7 @@ import "./i18n";
 import { ensureCsrfToken } from "./lib/csrf";
 import { ToastProvider } from "./components/Toast";
 import { DataProvider } from "./lib/DataContext";
+import { volgGastthema } from "./lib/gastthema";
 import Werkplekken from "./pages/Werkplekken";
 import Ecosysteem from "./pages/Ecosysteem";
 import Brainstorm from "./pages/Brainstorm";
@@ -77,6 +78,7 @@ function mount(el: HTMLElement, pagina: string): () => void {
   if (!Pagina) throw new Error(`Onbekende pagina: ${pagina}`);
   void ensureCsrfToken();
   el.classList.add(SCOPE);
+  const stopThema = volgGastthema(el);
   const root = createRoot(el);
   let weg = false;
   // Pas tekenen als de stijl er is, anders flitst de pagina ongestyled.
@@ -94,6 +96,7 @@ function mount(el: HTMLElement, pagina: string): () => void {
   });
   return () => {
     weg = true;
+    stopThema();
     root.unmount();
   };
 }
