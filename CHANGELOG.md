@@ -10,6 +10,9 @@ Older entries (v0.3.x and below) are in Dutch; newer entries are in English — 
 
 ## Unreleased
 
+### Opgelost
+- Werkplekken, Ecosysteem en Brainstorm zijn ook leesbaar als ze zijn ingebed in een Y-Next-versie met donkere modus: titels, filters, naamlabels en randen volgen het thema.
+
 ## v0.42.0 — 2026-12-08
 
 ### Y-Next op het model van XYZ
